@@ -1,0 +1,4830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inside the Screen — How Pixels Make Light</title>
+  <meta
+    name="description"
+    content="An interactive explorable guide to how LCD, Mini-LED, OLED/AMOLED, E-Ink, CRT, and MicroLED screens turn electricity into light."
+  />
+  <style>
+/* ============================================================
+   Inside the Screen — 1990s GeoCities / Windows 95 Edition
+   STRICTLY 3 FONTS ONLY:
+     1. "Times New Roman", Times, serif
+     2. "Comic Sans MS", "Comic Sans", cursive
+     3. Arial, Helvetica, sans-serif
+   ============================================================ */
+
+:root {
+  --font-times: "Times New Roman", Times, serif;
+  --font-comic: "Comic Sans MS", "Comic Sans", cursive;
+  --font-arial: Arial, Helvetica, sans-serif;
+
+  --win-grey: #c0c0c0;
+  --win-navy: #000080;
+  --win-teal: #008080;
+  --paper-cream: #ffffe0;
+  --prose-w: 780px;
+  --lab-w: 920px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+  font-size: 16px;
+}
+
+/* Classic tiled 90s starfield background made with pure CSS radial-gradients */
+body {
+  margin: 0;
+  font-family: var(--font-times);
+  color: #000000;
+  line-height: 1.48;
+  background-color: #000028;
+  background-image:
+    radial-gradient(1.5px 1.5px at 22px 34px, #ffffff, transparent),
+    radial-gradient(1px 1px at 90px 12px, #ffff00, transparent),
+    radial-gradient(1.5px 1.5px at 140px 85px, #00ffff, transparent),
+    radial-gradient(1px 1px at 45px 135px, #ff66ff, transparent),
+    radial-gradient(1.5px 1.5px at 170px 145px, #ffffff, transparent),
+    radial-gradient(1px 1px at 110px 60px, #ffffff, transparent);
+  background-size: 200px 170px;
+  background-repeat: repeat;
+}
+
+a {
+  color: #0000ee;
+  text-decoration: underline;
+}
+
+a:visited {
+  color: #800080;
+}
+
+a:hover {
+  color: #ff0000;
+  background: #ffff00;
+}
+
+/* Classic <blink> animation */
+@keyframes blink90s {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.blink-90s {
+  animation: blink90s 0.9s steps(1, end) infinite;
+}
+
+.hot-tag {
+  display: inline-block;
+  background: #ff0000;
+  color: #ffff00;
+  font-family: var(--font-arial);
+  font-size: 0.68rem;
+  font-weight: bold;
+  padding: 1px 4px;
+  border: 1px solid #000000;
+}
+
+.construction-bar {
+  height: 14px;
+  width: 100%;
+  margin: 10px 0;
+  border: 2px solid #000000;
+  background: repeating-linear-gradient(
+    45deg,
+    #ffcc00 0px,
+    #ffcc00 12px,
+    #000000 12px,
+    #000000 24px
+  );
+}
+
+/* ---------------- Win95 Topbar + Marquee ---------------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: var(--win-navy);
+  border-bottom: 3px ridge #c0c0c0;
+  color: #ffffff;
+}
+
+.topbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 44px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand,
+.brand:visited,
+.brand:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffff00;
+  background: transparent;
+  text-decoration: none;
+  font-family: var(--font-comic);
+  font-weight: bold;
+  font-size: 1.08rem;
+}
+
+.brand-dots {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.dot {
+  width: 8px;
+  height: 14px;
+  border: 1px solid #ffffff;
+}
+.dot-r { background: #ff0000; }
+.dot-g { background: #00ff00; }
+.dot-b { background: #0088ff; }
+
+.lab-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-arial);
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: #00ff00;
+  background: #000000;
+  border: 2px inset #808080;
+  padding: 3px 9px;
+}
+
+.lab-counter-dot {
+  width: 8px;
+  height: 8px;
+  background: #00ff00;
+  border: 1px solid #ffffff;
+}
+
+.progress-track {
+  height: 6px;
+  background: #404040;
+  border-top: 1px solid #808080;
+  width: 100%;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #00ff00;
+}
+
+.retro-marquee {
+  display: block;
+  background: #000060;
+  color: #00ff00;
+  font-family: var(--font-comic);
+  font-size: 0.82rem;
+  font-weight: bold;
+  padding: 4px 0;
+  border-top: 2px ridge #c0c0c0;
+}
+
+/* ---------------- Floating Yellow Win95 Sidebar ---------------- */
+.chapter-rail {
+  position: fixed;
+  top: 96px;
+  left: 10px;
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  width: 182px;
+  background: var(--win-grey);
+  border-top: 3px solid #ffffff;
+  border-left: 3px solid #ffffff;
+  border-right: 3px solid #404040;
+  border-bottom: 3px solid #404040;
+  padding: 6px;
+}
+
+@media (min-width: 1320px) {
+  .chapter-rail {
+    display: flex;
+  }
+}
+
+.rail-label {
+  font-family: var(--font-arial);
+  font-size: 0.78rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--win-navy);
+  padding: 3px 6px;
+  margin-bottom: 3px;
+}
+
+.rail-link,
+.rail-link:visited {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px;
+  font-family: var(--font-times);
+  font-size: 0.84rem;
+  font-weight: bold;
+  color: #0000ee;
+  text-decoration: underline;
+  background: #ffffe0;
+  border: 1px solid #808080;
+}
+
+.rail-link:hover {
+  background: #ffff00;
+  color: #ff0000;
+}
+
+.rail-link.active {
+  background: #000080;
+  color: #ffff00;
+  text-decoration: none;
+}
+
+.rail-num {
+  font-family: var(--font-arial);
+  font-size: 0.72rem;
+}
+
+/* ---------------- Hero Banner ---------------- */
+.hero {
+  position: relative;
+  min-height: 330px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000044;
+  color: #ffffff;
+  margin-top: 82px;
+  padding: 28px 18px;
+  text-align: center;
+  border-bottom: 5px ridge #c0c0c0;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 56, 0.74);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.hero-pill {
+  display: inline-block;
+  font-family: var(--font-arial);
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #000000;
+  background: #ffff00;
+  border: 3px ridge #c0c0c0;
+  padding: 4px 12px;
+  margin: 6px 0 12px;
+}
+
+.hero h1 {
+  font-family: var(--font-comic);
+  font-size: clamp(2.4rem, 6vw, 4.1rem);
+  font-weight: bold;
+  line-height: 1.08;
+  margin: 6px 0 12px;
+  color: #00ffff;
+  text-shadow: 3px 3px 0px #ff00ff, 5px 5px 0px #000000;
+}
+
+.hero-subtitle {
+  font-family: var(--font-times);
+  font-size: 1.08rem;
+  color: #ffffff;
+  background: #000000;
+  border: 2px ridge #c0c0c0;
+  padding: 10px 14px;
+  max-width: 650px;
+  margin: 0 auto 18px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-primary:visited,
+.btn-ghost,
+.btn-ghost:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  font-family: var(--font-arial);
+  font-size: 0.88rem;
+  font-weight: bold;
+  text-decoration: none;
+  background: var(--win-grey);
+  color: #000000;
+  border-top: 3px solid #ffffff;
+  border-left: 3px solid #ffffff;
+  border-right: 3px solid #404040;
+  border-bottom: 3px solid #404040;
+}
+
+.btn-primary,
+.btn-primary:visited {
+  background: #ffff00;
+  color: #000000;
+}
+
+.btn-primary:hover,
+.btn-ghost:hover {
+  background: #00ff00;
+  color: #000000;
+}
+
+.hero-hint {
+  margin: 12px 0 6px;
+  font-family: var(--font-comic);
+  font-size: 0.85rem;
+  color: #ffff00;
+}
+
+/* ---------------- Classic HTML TOC Table ---------------- */
+.toc-wrap {
+  padding: 22px 14px 4px;
+}
+
+.toc-table {
+  width: 100%;
+  max-width: 820px;
+  background: #c0c0c0;
+  border: 3px ridge #ffffff;
+  font-family: var(--font-arial);
+  font-size: 0.86rem;
+  color: #000000;
+}
+
+.toc-table th {
+  font-family: var(--font-comic);
+  font-size: 0.96rem;
+  padding: 8px;
+}
+
+.toc-table td {
+  border: 2px inset #808080;
+  padding: 7px 8px;
+}
+
+/* ---------------- Chapters & Prose Boxes ---------------- */
+.essay {
+  padding: 22px 14px 46px;
+}
+
+.chapter {
+  max-width: 960px;
+  margin: 0 auto 24px;
+  scroll-margin-top: 96px;
+}
+
+.beginner-hr {
+  max-width: 920px;
+  margin: 34px auto;
+  height: 6px;
+  border: 2px inset #808080;
+  background: #c0c0c0;
+}
+
+.prose {
+  max-width: var(--prose-w);
+  margin: 0 auto 18px;
+  background: var(--paper-cream);
+  border: 4px ridge #808080;
+  padding: 18px 22px;
+  font-family: var(--font-times);
+}
+
+.chapter-kicker {
+  display: inline-block;
+  font-family: var(--font-arial);
+  font-size: 0.74rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #ffff00;
+  background: var(--win-navy);
+  border: 2px solid #000000;
+  padding: 2px 8px;
+  margin-bottom: 8px;
+}
+
+.prose h2 {
+  font-family: var(--font-comic);
+  font-size: clamp(1.6rem, 3.3vw, 2.15rem);
+  font-weight: bold;
+  line-height: 1.15;
+  margin: 4px 0 12px;
+  color: #000080;
+  border-bottom: 3px ridge #c0c0c0;
+  padding-bottom: 6px;
+}
+
+.prose p {
+  font-family: var(--font-times);
+  font-size: 1.05rem;
+  color: #000000;
+  margin: 0 0 12px;
+}
+
+.prose ul,
+.prose ol {
+  font-family: var(--font-times);
+  font-size: 1.02rem;
+  color: #000000;
+  margin: 0 0 12px;
+  padding-left: 24px;
+}
+
+.prose li {
+  margin-bottom: 5px;
+}
+
+.prose strong {
+  color: #990000;
+  font-weight: bold;
+}
+
+/* ---------------- Windows 95 Dialog Lab Cards ---------------- */
+.lab-card {
+  max-width: var(--lab-w);
+  margin: 0 auto;
+  background: var(--win-grey);
+  color: #000000;
+  border-top: 3px solid #ffffff;
+  border-left: 3px solid #ffffff;
+  border-right: 3px solid #404040;
+  border-bottom: 3px solid #404040;
+  box-shadow: 4px 4px 0px #000000;
+  padding: 6px 10px 12px;
+}
+
+/* Win95 Title Bar */
+.lab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: linear-gradient(90deg, #000080, #1084d0);
+  color: #ffffff;
+  padding: 6px 10px;
+  margin: 0 -4px 10px;
+  border: 1px solid #000000;
+}
+
+.lab-badge {
+  display: inline-block;
+  font-family: var(--font-arial);
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: #000000;
+  background: #ffff00;
+  border: 1px solid #000000;
+  padding: 1px 6px;
+  margin-right: 8px;
+}
+
+.lab-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.lab-title-group h3 {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.lab-explored-pill {
+  font-family: var(--font-arial);
+  font-size: 0.72rem;
+  font-weight: bold;
+  padding: 2px 7px;
+  color: #000000;
+  background: #00ff00;
+  border: 2px outset #ffffff;
+  display: none;
+  white-space: nowrap;
+}
+
+.lab-card.explored .lab-explored-pill {
+  display: inline-block;
+}
+
+.lab-prompt {
+  margin: 0 0 10px;
+  font-family: var(--font-times);
+  font-size: 0.96rem;
+  color: #000000;
+  background: #ffffcc;
+  border: 2px inset #808080;
+  padding: 6px 10px;
+}
+
+.lab-prompt strong {
+  color: #cc0000;
+  font-family: var(--font-comic);
+}
+
+/* ---------------- Win95 Beveled Buttons & Default Sliders ---------------- */
+.lab-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  background: #a8a8a8;
+  border: 2px inset #808080;
+  padding: 3px;
+}
+
+.seg-btn,
+.toggle-btn,
+.btn-lab-action,
+.opt-btn {
+  appearance: auto;
+  font-family: var(--font-arial);
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #000000;
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.seg-btn:hover,
+.toggle-btn:hover,
+.btn-lab-action:hover,
+.opt-btn:hover:not(:disabled) {
+  background: #ffff00;
+}
+
+.seg-btn.active {
+  background: #000080;
+  color: #ffff00;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+.toggle-btn[aria-pressed="true"],
+.toggle-btn.active {
+  background: #ffff00;
+  color: #000000;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+.lab-canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 3px inset #808080;
+  background: #000000;
+  margin-bottom: 10px;
+}
+
+.lab-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.lab-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  background: #d4d0c8;
+  border: 2px groove #ffffff;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.lab-controls-grid.compact {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.control-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 2px inset #808080;
+  padding: 7px;
+  background: #e8e8e8;
+}
+
+.control-block label,
+.control-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-arial);
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: #000000;
+}
+
+.control-subnote {
+  font-family: var(--font-times);
+  font-size: 0.78rem;
+  color: #333333;
+  font-style: italic;
+}
+
+.mono-val {
+  font-family: var(--font-arial);
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: #000080;
+}
+
+input[type="range"] {
+  width: 100%;
+  cursor: pointer;
+}
+
+.rgb-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 34px;
+  align-items: center;
+  gap: 6px;
+}
+
+.rgb-row label {
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+.rgb-row .mono-val {
+  text-align: right;
+}
+
+.chip {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #000000;
+  display: inline-block;
+}
+.chip-r { background: #ff0000; }
+.chip-g { background: #00cc00; }
+.chip-b { background: #0066ff; }
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border: 2px outset #ffffff;
+  cursor: pointer;
+}
+
+.swatch.active {
+  outline: 3px solid #000080;
+  outline-offset: 1px;
+}
+
+/* ---------------- Recessed Telemetry Table ---------------- */
+.lab-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 3px inset #808080;
+}
+
+.telemetry-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+  flex: 1;
+  padding: 7px 9px;
+  border: 1px solid #808080;
+}
+
+.tel-label {
+  font-family: var(--font-arial);
+  font-size: 0.68rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #444444;
+}
+
+.tel-val {
+  font-family: var(--font-times);
+  font-size: 0.98rem;
+  font-weight: bold;
+  color: #000000;
+}
+
+.cone-telemetry {
+  flex: 1.8;
+}
+
+.cone-bars {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cone-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  font-family: var(--font-arial);
+  font-size: 0.74rem;
+  font-weight: bold;
+  color: #000000;
+}
+
+.cone-track {
+  flex: 1;
+  height: 10px;
+  border: 1px solid #000000;
+  background: #d4d0c8;
+}
+
+.cone-fill {
+  height: 100%;
+  width: 0%;
+}
+
+.cone-l { background: #ff0000; }
+.cone-m { background: #009900; }
+.cone-s { background: #0000ff; }
+
+/* ---------------- Lab 6 Dual Stack ---------------- */
+.dual-lab-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sublab-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-comic);
+  font-size: 0.92rem;
+  font-weight: bold;
+  color: #000000;
+  background: #ffff00;
+  border: 2px solid #000000;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+}
+
+.sublab-divider {
+  height: 4px;
+  border: 1px inset #808080;
+  background: #808080;
+}
+
+.btn-row {
+  flex-direction: row !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------------- Lab 7 Showdown ---------------- */
+.showdown-selects {
+  justify-content: center;
+  gap: 12px;
+}
+
+.select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-arial);
+  font-size: 0.82rem;
+  font-weight: bold;
+  color: #000000;
+  background: #e8e8e8;
+  border: 2px inset #808080;
+  padding: 4px 8px;
+}
+
+.select-dot {
+  width: 11px;
+  height: 11px;
+  border: 1px solid #000000;
+}
+.left-dot { background: #0000ff; }
+.right-dot { background: #ff9900; }
+
+.select-wrap select {
+  font-family: var(--font-arial);
+  font-size: 0.82rem;
+  font-weight: bold;
+  background: #ffffff;
+  color: #000000;
+  border: 2px inset #808080;
+}
+
+.vs-pill {
+  font-family: var(--font-comic);
+  font-size: 1rem;
+  font-weight: bold;
+  color: #ff0000;
+  background: #ffff00;
+  border: 2px ridge #c0c0c0;
+  padding: 2px 8px;
+}
+
+.showdown-lower {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 10px;
+}
+
+@media (max-width: 780px) {
+  .showdown-lower {
+    grid-template-columns: 1fr;
+  }
+}
+
+.showdown-sliders {
+  background: #d4d0c8;
+  border: 2px groove #ffffff;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.showdown-notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-family: var(--font-times);
+  font-size: 0.85rem;
+}
+
+.note-box {
+  background: #000033;
+  color: #ffffff;
+  border: 2px inset #808080;
+  padding: 8px;
+  line-height: 1.4;
+}
+
+.note-box strong {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--font-comic);
+  font-size: 0.88rem;
+}
+
+.radar-card {
+  background: #000022;
+  color: #ffffff;
+  border: 3px inset #808080;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.radar-title {
+  font-family: var(--font-arial);
+  font-size: 0.74rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #ffff00;
+  margin-bottom: 6px;
+}
+
+.radar-card svg {
+  max-width: 100%;
+  height: auto;
+  background: #0a0f1f;
+  border: 1px solid #808080;
+}
+
+.radar-legend {
+  display: flex;
+  gap: 12px;
+  font-family: var(--font-arial);
+  font-size: 0.76rem;
+  font-weight: bold;
+  color: #ffffff;
+  margin-top: 8px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #ffffff;
+}
+
+/* ---------------- Lab 8 Challenge ---------------- */
+.challenge-scorebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #ffff00;
+  border: 2px inset #808080;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+}
+
+.score-accent {
+  color: #006600;
+  font-weight: bold;
+}
+
+.challenge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scenario-card {
+  background: #ffffff;
+  border: 2px inset #808080;
+  padding: 12px;
+}
+
+.scenario-meta {
+  display: inline-block;
+  font-family: var(--font-arial);
+  font-size: 0.68rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--win-navy);
+  padding: 2px 6px;
+  margin-bottom: 5px;
+}
+
+.scenario-card h4 {
+  margin: 0 0 5px;
+  font-family: var(--font-comic);
+  font-size: 1.02rem;
+  color: #000000;
+}
+
+.scenario-desc {
+  margin: 0 0 10px;
+  font-family: var(--font-times);
+  font-size: 0.94rem;
+  color: #000000;
+}
+
+.scenario-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.opt-btn.correct {
+  background: #00ff00;
+  color: #000000;
+  border: 2px inset #006600;
+}
+
+.opt-btn.wrong {
+  background: #ff6666;
+  color: #000000;
+  border: 2px inset #990000;
+}
+
+.opt-btn:disabled {
+  cursor: default;
+}
+
+.scenario-feedback {
+  margin-top: 8px;
+  padding: 8px 10px;
+  font-family: var(--font-times);
+  font-size: 0.9rem;
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+.scenario-feedback.is-correct {
+  background: #ccffcc;
+  border-color: #006600;
+}
+
+.scenario-feedback.is-wrong {
+  background: #ffcccc;
+  border-color: #990000;
+}
+
+.challenge-summary {
+  margin-top: 12px;
+  padding: 12px;
+  background: #00ff00;
+  border: 3px ridge #ffffff;
+  text-align: center;
+  color: #000000;
+}
+
+.challenge-summary h4 {
+  margin: 0 0 5px;
+  font-family: var(--font-comic);
+  font-size: 1.25rem;
+}
+
+.challenge-summary p {
+  margin: 0;
+  font-family: var(--font-times);
+  font-size: 0.96rem;
+  font-weight: bold;
+}
+
+/* ---------------- Authentic 90s Footer (Counter, Badges, Webring, Guestbook) ---------------- */
+.footer {
+  background: var(--win-grey);
+  border-top: 5px ridge #ffffff;
+  padding: 20px 14px 36px;
+  color: #000000;
+}
+
+.footer-inner {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.counter-box {
+  margin: 14px 0;
+}
+
+.hit-counter-table {
+  margin-top: 6px;
+  background: #808080;
+}
+
+.hit-counter {
+  background: #000000;
+  color: #00ff00;
+  font-family: var(--font-arial);
+  font-size: 1.35rem;
+  font-weight: bold;
+  letter-spacing: 5px;
+  padding: 4px 10px 4px 14px;
+}
+
+.badges-90s {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.badge-88x31 {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 36px;
+  font-family: var(--font-arial);
+  font-size: 0.62rem;
+  line-height: 1.1;
+  text-align: center;
+  border: 2px outset #ffffff;
+  color: #ffffff;
+}
+
+.b-netscape { background: #006666; }
+.b-notepad { background: #000080; }
+.b-res { background: #660066; }
+.b-frames { background: #990000; }
+.b-html { background: #cc6600; color: #000000; }
+
+.webring-table {
+  margin: 14px auto;
+  background: #e8e8e8;
+  font-family: var(--font-arial);
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.webring-mid {
+  background: #000080;
+  color: #ffff00;
+}
+
+.guestbook-wrap {
+  margin: 20px auto;
+  max-width: 780px;
+  background: #ffffe0;
+  border: 4px ridge #808080;
+  padding: 14px;
+}
+
+.guestbook-wrap h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-comic);
+  color: #000080;
+}
+
+.guestbook-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-family: var(--font-arial);
+  font-size: 0.82rem;
+}
+
+.guestbook-form input[type="text"] {
+  font-family: var(--font-times);
+  font-size: 0.9rem;
+  padding: 4px 6px;
+  border: 2px inset #808080;
+  background: #ffffff;
+  color: #000000;
+}
+
+.guestbook-table {
+  width: 100%;
+  background: #ffffff;
+  font-family: var(--font-times);
+  font-size: 0.9rem;
+  border-collapse: collapse;
+}
+
+.guestbook-table th,
+.guestbook-table td {
+  border: 2px inset #808080;
+  text-align: left;
+}
+
+.mailto-line {
+  font-family: var(--font-arial);
+  font-size: 0.85rem;
+  margin: 14px 0 8px;
+}
+
+/* DHTML Sparkle Cursor Trail */
+.sparkle-90s {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-family: var(--font-arial);
+  font-weight: bold;
+  font-size: 14px;
+  user-select: none;
+  animation: sparkleFade 480ms linear forwards;
+}
+
+@keyframes sparkleFade {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(0, 18px) scale(0.4); }
+}
+
+/* Utilities */
+.hidden {
+  display: none !important;
+}
+
+/* ============================================================
+   PURE BASIC-HTML INTERACTIVE STAGES (ZERO CANVAS / ZERO SVG)
+   Uses ONLY Times New Roman, Comic Sans MS, and Arial
+   ============================================================ */
+
+.hero-pixels {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 40, 40, 0.38) 0px,
+      rgba(255, 40, 40, 0.38) 8px,
+      rgba(30, 220, 80, 0.38) 8px,
+      rgba(30, 220, 80, 0.38) 16px,
+      rgba(40, 110, 255, 0.38) 16px,
+      rgba(40, 110, 255, 0.38) 24px,
+      rgba(0, 0, 0, 0.9) 24px,
+      rgba(0, 0, 0, 0.9) 30px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.0) 0px,
+      rgba(0, 0, 0, 0.0) 20px,
+      rgba(0, 0, 0, 0.85) 20px,
+      rgba(0, 0, 0, 0.85) 26px
+    );
+}
+
+.html-stage {
+  background: #06080c;
+  color: #ffffff;
+  font-family: var(--font-arial);
+  min-height: 240px;
+  padding: 12px;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* --- Lab 1: Subpixels Pure HTML --- */
+.subpixel-grid-wrap {
+  position: relative;
+  height: 316px;
+  overflow: hidden;
+  background: #000000;
+  border: 2px solid #333333;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+}
+
+.subpixel-cell {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.subpixel-cell.pentile {
+  position: relative;
+  background: #000000;
+}
+
+.sp-bar {
+  flex: 1;
+  display: block;
+}
+
+.sp-diamond {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48%;
+  height: 48%;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.sp-green-dot {
+  position: absolute;
+  width: 24%;
+  height: 28%;
+  border-radius: 50%;
+}
+
+.sp-green-dot.tl { top: 10%; left: 10%; }
+.sp-green-dot.br { bottom: 10%; right: 10%; }
+
+.subpixel-preview-card {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: #000000;
+  border: 2px solid #c0c0c0;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-arial);
+  font-size: 11px;
+  color: #ffffff;
+}
+
+.subpixel-preview-swatch {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #ffffff;
+}
+
+.subpixel-scene-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 0.75fr;
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .subpixel-scene-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scene-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 2px solid #c0c0c0;
+}
+
+.scene-table td {
+  height: 26px;
+  cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  text-align: center;
+  font-family: var(--font-arial);
+  font-weight: bold;
+  font-size: 12px;
+  color: #ffffff;
+}
+
+.scene-table td.selected-cell {
+  outline: 3px solid #ffff00;
+  outline-offset: -3px;
+  position: relative;
+  z-index: 2;
+}
+
+.loupe-panel {
+  background: #111111;
+  border: 2px inset #808080;
+  padding: 10px;
+  text-align: center;
+}
+
+.loupe-title {
+  font-family: var(--font-comic);
+  font-size: 13px;
+  color: #ffff00;
+  margin-bottom: 8px;
+}
+
+.loupe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  max-width: 192px;
+  margin: 0 auto 8px;
+  background: #000000;
+  padding: 4px;
+  border: 2px solid #ffffff;
+}
+
+.loupe-note {
+  font-family: var(--font-arial);
+  font-size: 11px;
+  color: #e0e0e0;
+}
+
+/* --- Lab 2: LCD Optical Bench Table --- */
+.lcd-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px;
+  table-layout: fixed;
+}
+
+.lcd-table th {
+  font-family: var(--font-arial);
+  font-size: 11px;
+  color: #ffff00;
+  text-transform: uppercase;
+  padding: 4px;
+}
+
+.lcd-stage-cell {
+  height: 196px;
+  vertical-align: middle;
+  text-align: center;
+  border: 2px solid #666666;
+  background: #101520;
+  padding: 6px;
+}
+
+.lcd-led-box {
+  background: radial-gradient(circle, #ffffff 15%, #ffe699 65%, #332200 100%);
+  color: #000000;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.lcd-slit-v {
+  background: repeating-linear-gradient(90deg, #60a5fa 0px, #60a5fa 5px, #0b1933 5px, #0b1933 11px);
+  border-color: #60a5fa;
+}
+
+.lcd-slit-h {
+  background: repeating-linear-gradient(0deg, #ffcc00 0px, #ffcc00 5px, #2b1e00 5px, #2b1e00 11px);
+  border-color: #ffcc00;
+}
+
+.lcd-slit-removed {
+  background: #220000;
+  border: 2px dashed #ff4444;
+  color: #ff6666;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.lcd-rods-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  justify-items: center;
+  align-items: center;
+  padding: 6px 2px;
+}
+
+.lcd-rod {
+  width: 7px;
+  height: 22px;
+  border-radius: 3px;
+  background: #34d399;
+  transition: transform 140ms linear, background-color 140ms linear;
+}
+
+.lcd-wave-pill {
+  margin-top: 8px;
+  display: inline-block;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 3px 6px;
+  border: 1px solid #ffffff;
+  color: #000000;
+  background: #99ffcc;
+}
+
+.lcd-output-swatch {
+  font-weight: bold;
+  font-size: 13px;
+  border: 3px solid #ffffff;
+}
+
+.lcd-subcaption {
+  font-size: 11px;
+  color: #cccccc;
+  padding-top: 4px;
+  text-align: center;
+}
+
+/* --- Lab 3: Mini-LED Dimming Grid --- */
+.miniled-hint {
+  background: #000000;
+  border: 1px solid #808080;
+  color: #ffff00;
+  font-family: var(--font-arial);
+  font-size: 12px;
+  font-weight: bold;
+  padding: 4px 10px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.miniled-grid {
+  position: relative;
+  display: grid;
+  height: 280px;
+  background: #000000;
+  border: 2px solid #444444;
+  cursor: pointer;
+}
+
+.miniled-zone {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 3px 4px;
+  font-family: var(--font-arial);
+  font-size: 10px;
+  font-weight: bold;
+  color: #93c5fd;
+}
+
+.miniled-zone.xray {
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.miniled-zone.xray.lit {
+  border-color: rgba(96, 165, 250, 0.72);
+}
+
+.miniled-star {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 40px;
+  line-height: 1;
+  color: #ffffff;
+  pointer-events: none;
+  text-shadow: 0 0 18px #ffffff, 0 0 34px #99ccff;
+}
+
+.miniled-moon {
+  position: absolute;
+  top: 22%;
+  left: 16%;
+  font-size: 38px;
+  line-height: 1;
+  color: #fff6cc;
+  pointer-events: none;
+  text-shadow: 0 0 12px #ffe680;
+}
+
+.miniled-subtitle {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  text-align: center;
+  font-family: var(--font-arial);
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+/* --- Lab 4: OLED Pure HTML --- */
+.oled-layout {
+  display: grid;
+  grid-template-columns: 1.5fr 0.7fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 290px;
+}
+
+@media (max-width: 720px) {
+  .oled-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.oled-stack-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-arial);
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.oled-stack-table td {
+  border: 2px solid #808080;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.oled-carrier-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.carrier-dot {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 50%;
+  font-weight: bold;
+  color: #000000;
+}
+
+.carrier-e { background: #60a5fa; animation: moveDown 0.9s linear infinite; }
+.carrier-h { background: #fb7185; animation: moveUp 0.9s linear infinite; }
+
+@keyframes moveDown {
+  0% { transform: translateY(-4px); opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { transform: translateY(10px); opacity: 0.3; }
+}
+
+@keyframes moveUp {
+  0% { transform: translateY(4px); opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { transform: translateY(-10px); opacity: 0.3; }
+}
+
+.oled-pixel-box {
+  height: 210px;
+  border: 3px solid #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-arial);
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.oled-phone-mock {
+  width: 170px;
+  height: 250px;
+  margin: 0 auto;
+  border: 4px solid #808080;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: flex-start;
+}
+
+.phone-card {
+  height: 46px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  padding: 6px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.power-bar-group {
+  margin-bottom: 18px;
+}
+
+.power-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.power-bar-track {
+  height: 28px;
+  background: #222222;
+  border: 2px inset #808080;
+}
+
+.power-bar-fill {
+  height: 100%;
+  transition: width 160ms linear;
+}
+
+.burnin-screen {
+  height: 240px;
+  border: 3px solid #808080;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--font-arial);
+}
+
+.burnin-status {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.burnin-icons {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+.burnin-icon {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: bold;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+}
+
+.burnin-nav {
+  width: 140px;
+  height: 8px;
+  margin: 0 auto;
+}
+
+/* --- Lab 5: E-Ink Pure HTML --- */
+.eink-layout {
+  display: grid;
+  grid-template-columns: 1.5fr 0.6fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+@media (max-width: 720px) {
+  .eink-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.eink-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px 4px;
+  table-layout: fixed;
+}
+
+.eink-pixel-tile {
+  height: 44px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 13px;
+  border: 2px solid #999999;
+  cursor: pointer;
+}
+
+.eink-pole {
+  height: 20px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 13px;
+  border: 1px solid #000000;
+}
+
+.eink-capsule {
+  height: 150px;
+  border: 2px solid #aaaaaa;
+  border-radius: 28px;
+  background: #1c2536;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.eink-dot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  transition: top 260ms ease-in-out;
+}
+
+.eink-dot.white {
+  background: #ffffff;
+  border: 1px solid #888888;
+}
+
+.eink-dot.black {
+  background: #0a0a0a;
+  border: 1px solid #666666;
+}
+
+.eink-sun-box {
+  background: #111622;
+  border: 2px inset #808080;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: center;
+}
+
+.sun-mini-card {
+  height: 92px;
+  border: 2px solid #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: bold;
+  position: relative;
+  overflow: hidden;
+}
+
+.sun-glare-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* --- Lab 6: CRT Table & Motion Tracks --- */
+.crt-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #04060a;
+  border: 2px solid #444444;
+  table-layout: fixed;
+}
+
+.crt-table td {
+  height: 12px;
+  border: 1px solid #0e131e;
+  background: #05070c;
+}
+
+.motion-track {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  border-bottom: 1px solid #333333;
+  height: 54px;
+  background: #0b0f18;
+}
+
+.motion-track:nth-child(even) {
+  background: #070a10;
+}
+
+.motion-label {
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: bold;
+  font-family: var(--font-arial);
+}
+
+.motion-label small {
+  display: block;
+  color: #aaaaaa;
+  font-size: 10px;
+  font-weight: normal;
+}
+
+.motion-lane {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-left: 1px solid #333333;
+}
+
+.motion-target,
+.motion-ghost {
+  position: absolute;
+  top: 50%;
+  width: 36px;
+  height: 28px;
+  margin-top: -14px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffffff 0px,
+    #ffffff 6px,
+    #000000 6px,
+    #000000 12px
+  );
+  border: 2px solid #ffffff;
+  border-bottom-width: 4px;
+}
+
+/* --- Lab 7: Split-Screen Showdown & HTML Bar Chart --- */
+.showdown-wrap {
+  position: relative;
+  height: 270px;
+  border: 2px solid #333333;
+  overflow: hidden;
+  cursor: ew-resize;
+}
+
+.showdown-pane {
+  position: absolute;
+  inset: 0;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.showdown-right-pane {
+  clip-path: inset(0 0 0 50%);
+}
+
+.showdown-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  background: #ffffff;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.showdown-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  line-height: 30px;
+  text-align: center;
+  background: #000080;
+  color: #ffff00;
+  border: 2px outset #ffffff;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.showdown-badge {
+  position: absolute;
+  top: 10px;
+  font-family: var(--font-arial);
+  font-size: 11px;
+  font-weight: bold;
+  padding: 3px 8px;
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  z-index: 12;
+}
+
+.showdown-badge.left { left: 10px; border-color: #3b82f6; }
+.showdown-badge.right { right: 10px; border-color: #f59e0b; }
+
+.showdown-bar-grad {
+  width: 82%;
+  height: 36px;
+  margin-top: 14px;
+  border: 2px solid #333333;
+}
+
+.showdown-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.38) 2px,
+    rgba(0, 0, 0, 0.38) 4px
+  );
+}
+
+.showdown-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.html-chart {
+  width: 100%;
+  background: #0a0f1f;
+  border: 1px solid #808080;
+  padding: 8px;
+}
+
+.chart-row {
+  margin-bottom: 8px;
+}
+
+.chart-row:last-child {
+  margin-bottom: 0;
+}
+
+.chart-label {
+  font-family: var(--font-arial);
+  font-size: 11px;
+  font-weight: bold;
+  color: #e2e8f0;
+  margin-bottom: 2px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.chart-track {
+  height: 8px;
+  background: #1e293b;
+  margin-bottom: 2px;
+}
+
+.chart-fill-left {
+  height: 100%;
+  background: #3b82f6;
+}
+
+.chart-fill-right {
+  height: 100%;
+  background: #f59e0b;
+}
+
+
+</style>
+</head>
+<body>
+  <!-- Sticky Top Reading & Lab Progress Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dots" aria-hidden="true">
+          <span class="dot dot-r"></span>
+          <span class="dot dot-g"></span>
+          <span class="dot dot-b"></span>
+        </span>
+        <span class="brand-title">Inside the Screen</span>
+      </a>
+      <div class="topbar-status">
+        <span class="lab-counter" id="lab-counter" aria-live="polite">
+          <span class="lab-counter-dot"></span>
+          <span id="lab-counter-text">0 / 8 Labs Explored</span>
+        </span>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <!-- Authentic 90s Marquee Ticker -->
+    <marquee class="retro-marquee" behavior="scroll" direction="left" scrollamount="5">
+      &#9733; WELCOME TO INSIDE THE SCREEN!! &#9733; TRY ALL 8 INTERACTIVE LABS BELOW &#9733; DON'T FORGET TO SIGN MY GUESTBOOK!! &#9733;
+    </marquee>
+  </header>
+
+  <!-- Floating Left Chapter Rail (desktop) -->
+  <nav class="chapter-rail" id="chapter-rail" aria-label="Chapters">
+    <div class="rail-label">Chapters</div>
+    <a href="#subpixels" class="rail-link" data-section="subpixels">
+      <span class="rail-num">01</span> Subpixels &amp; Color
+    </a>
+    <a href="#lcd" class="rail-link" data-section="lcd">
+      <span class="rail-num">02</span> LCD &amp; Polarization
+    </a>
+    <a href="#miniled" class="rail-link" data-section="miniled">
+      <span class="rail-num">03</span> Mini-LED Dimming
+    </a>
+    <a href="#oled" class="rail-link" data-section="oled">
+      <span class="rail-num">04</span> OLED &amp; AMOLED
+    </a>
+    <a href="#eink" class="rail-link" data-section="eink">
+      <span class="rail-num">05</span> E-Ink Paper
+    </a>
+    <a href="#motion" class="rail-link" data-section="motion">
+      <span class="rail-num">06</span> CRT &amp; Motion Clarity
+    </a>
+    <a href="#showdown" class="rail-link" data-section="showdown">
+      <span class="rail-num">07</span> Display Showdown
+    </a>
+    <a href="#challenge" class="rail-link" data-section="challenge">
+      <span class="rail-num">08</span> Engineer Challenge
+    </a>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero" id="top">
+    <div class="hero-pixels" id="hero-pixels" aria-hidden="true"></div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="hero-content">
+      <center>
+        <div class="construction-bar" aria-hidden="true"></div>
+        <h1><font face="Comic Sans MS">Inside the Screen</font></h1>
+        <p class="hero-subtitle">
+          Here’s how screens actually trick your eyes into seeing millions of colors, broken down into 8 quick labs.
+        </p>
+        <div class="hero-actions">
+          <a href="#subpixels" class="btn-primary">&gt;&gt; START EXPLORING! &lt;&lt;</a>
+          <a href="#showdown" class="btn-ghost">Jump to Comparator</a>
+          <a href="#guestbook" class="btn-ghost">Sign Guestbook!</a>
+        </div>
+        <div class="hero-hint">&#9733; Move your mouse across the screen for cool pixel effects! &#9733;</div>
+        <div class="construction-bar" aria-hidden="true"></div>
+      </center>
+    </div>
+  </section>
+
+  <!-- Classic 90s HTML Table of Contents -->
+  <div class="toc-wrap">
+    <table class="toc-table" border="3" cellpadding="6" cellspacing="2" align="center">
+      <tr>
+        <th colspan="4" bgcolor="#000080">
+          <font face="Comic Sans MS" color="#ffff00">~*~ TABLE OF CONTENTS ~*~</font>
+        </th>
+      </tr>
+      <tr bgcolor="#ffffe0">
+        <td><b>01.</b> <a href="#subpixels">Subpixels &amp; Color</a></td>
+        <td><b>02.</b> <a href="#lcd">LCD &amp; Polarization</a></td>
+        <td><b>03.</b> <a href="#miniled">Mini-LED Dimming</a></td>
+        <td><b>04.</b> <a href="#oled">OLED &amp; AMOLED</a></td>
+      </tr>
+      <tr bgcolor="#ffffe0">
+        <td><b>05.</b> <a href="#eink">E-Ink Paper</a></td>
+        <td><b>06.</b> <a href="#motion">CRT &amp; Motion</a></td>
+        <td><b>07.</b> <a href="#showdown">Display Showdown</a></td>
+        <td><b>08.</b> <a href="#challenge">Engineer Challenge</a> <span class="blink-90s hot-tag">HOT!</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <main class="essay">
+    <!-- Chapter 1: Subpixels & Color -->
+    <article class="chapter" id="subpixels">
+      <div class="prose">
+        <h2>01 · Subpixels &amp; Color</h2>
+        <p>
+          There’s actually no yellow on your screen. Look super close, or drop a tiny bead of water on your phone, and you’ll just see red, green, and blue dots. When red and green light up next to each other, they blur together in your eye and your brain reads it as yellow.
+        </p>
+        <ul>
+          <li><strong>RGB Stripe (LCD):</strong> Neat rows of red, green, and blue bars.</li>
+          <li><strong>Diamond PenTile (AMOLED):</strong> Extra green dots for sharpness, shared red and blue ones to last longer.</li>
+          <li><strong>WRGB (OLED TV):</strong> Adds a white dot just to make things brighter.</li>
+        </ul>
+      </div>
+
+      <section class="lab-card" data-lab="subpixels" id="lab-subpixels">
+        <div class="lab-header">
+          <div class="lab-title-group">
+            <span class="lab-badge">LAB 01 · MACROSCOPE</span>
+            <h3>Subpixel Geometry &amp; Color Mixing</h3>
+          </div>
+          <span class="lab-explored-pill">✓ Explored</span>
+        </div>
+        <p class="lab-prompt">
+          <strong>Try this:</strong> Pick the Yellow swatch, zoom past 15×, and switch between
+          RGB Stripe, Diamond PenTile, and WRGB—or switch to <em>Test Image</em> and drag the loupe.
+        </p>
+
+        <div class="lab-toolbar">
+          <div class="segmented" id="subpixel-mode-group" role="group" aria-label="View Mode">
+            <button type="button" class="seg-btn active" data-mode="solid">Solid Color</button>
+            <button type="button" class="seg-btn" data-mode="image">Test Image + Loupe</button>
+          </div>
+          <div class="segmented" id="subpixel-layout-group" role="group" aria-label="Subpixel Layout">
+            <button type="button" class="seg-btn active" data-layout="rgb">RGB Stripe (LCD)</button>
+            <button type="button" class="seg-btn" data-layout="pentile">Diamond PenTile (AMOLED)</button>
+            <button type="button" class="seg-btn" data-layout="wrgb">WRGB (OLED TV)</button>
+          </div>
+        </div>
+
+        <div class="lab-canvas-wrap">
+          <div id="lab-subpixels-stage" class="html-stage"></div>
+        </div>
+
+        <div class="lab-controls-grid">
+          <div class="control-block">
+            <label for="subpixel-zoom">
+              Optical Zoom <span class="mono-val" id="subpixel-zoom-val">18×</span>
+            </label>
+            <input type="range" id="subpixel-zoom" min="1" max="40" step="0.5" value="18" />
+          </div>
+
+          <div class="control-block" id="subpixel-rgb-sliders">
+            <div class="rgb-row">
+              <label for="subpixel-r"><span class="chip chip-r"></span>Red</label>
+              <input type="range" id="subpixel-r" min="0" max="255" value="255" class="slider-r" />
+              <span class="mono-val" id="subpixel-r-val">255</span>
+            </div>
+            <div class="rgb-row">
+              <label for="subpixel-g"><span class="chip chip-g"></span>Green</label>
+              <input type="range" id="subpixel-g" min="0" max="255" value="210" class="slider-g" />
+              <span class="mono-val" id="subpixel-g-val">210</span>
+            </div>
+            <div class="rgb-row">
+              <label for="subpixel-b"><span class="chip chip-b"></span>Blue</label>
+              <input type="range" id="subpixel-b" min="0" max="255" value="40" class="slider-b" />
+              <span class="mono-val" id="subpixel-b-val">40</span>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">Color Presets</div>
+            <div class="swatch-row" id="subpixel-swatches">
+              <button type="button" class="swatch" data-rgb="255,255,255" title="Pure White" style="background:#ffffff"></button>
+              <button type="button" class="swatch active" data-rgb="255,210,40" title="Warm Yellow" style="background:#ffd228"></button>
+              <button type="button" class="swatch" data-rgb="0,220,255" title="Cyan" style="background:#00dcff"></button>
+              <button type="button" class="swatch" data-rgb="255,40,180" title="Magenta" style="background:#ff28b4"></button>
+              <button type="button" class="swatch" data-rgb="255,100,20" title="Deep Orange" style="background:#ff6414"></button>
+              <button type="button" class="swatch" data-rgb="70,150,255" title="Sky Blue" style="background:#4696ff"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-telemetry">
+          <div class="telemetry-item">
+            <span class="tel-label">Perceived Color</span>
+            <span class="tel-val" id="subpixel-hex">#FFD228</span>
+          </div>
+          <div class="telemetry-item cone-telemetry">
+            <span class="tel-label">Human Eye Cone Response</span>
+            <div class="cone-bars">
+              <div class="cone-bar-wrap"><span>L</span><div class="cone-track"><div class="cone-fill cone-l" id="cone-l"></div></div></div>
+              <div class="cone-bar-wrap"><span>M</span><div class="cone-track"><div class="cone-fill cone-m" id="cone-m"></div></div></div>
+              <div class="cone-bar-wrap"><span>S</span><div class="cone-track"><div class="cone-fill cone-s" id="cone-s"></div></div></div>
+            </div>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label">White Subpixel</span>
+            <span class="tel-val" id="subpixel-w-val">Off</span>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <hr class="beginner-hr" />
+
+    <!-- Chapter 2: LCD & Polarization -->
+    <article class="chapter" id="lcd">
+      <div class="prose">
+        <h2>02 · LCD &amp; Polarization</h2>
+        <p>
+          LCD pixels don't make their own light. There's just a bright white light behind the screen that stays on the whole time, and tiny shutters block or let it through.
+        </p>
+        <ul>
+          <li><strong>0V:</strong> The liquid crystals twist the light so it slips out.</li>
+          <li><strong>5V:</strong> They snap straight and block it.</li>
+        </ul>
+        <p>
+          A tiny bit of light still leaks through, which is why LCD "black" looks kind of dark grey in a dark room.
+        </p>
+      </div>
+
+      <section class="lab-card" data-lab="lcd" id="lab-lcd">
+        <div class="lab-header">
+          <div class="lab-title-group">
+            <span class="lab-badge">LAB 02 · OPTICAL BENCH</span>
+            <h3>Polarized Light &amp; Liquid Crystal Shutter</h3>
+          </div>
+          <span class="lab-explored-pill">✓ Explored</span>
+        </div>
+        <p class="lab-prompt">
+          <strong>Try this:</strong> Drag Voltage up to 5.0V to shut the pixel black, then toggle
+          <em>Remove Front Polarizer</em> to see why the screen turns blinding white without it.
+        </p>
+
+        <div class="lab-toolbar">
+          <div class="segmented" id="lcd-panel-group" role="group" aria-label="LCD Panel Type">
+            <button type="button" class="seg-btn active" data-panel="IPS">IPS (Wide Angle)</button>
+            <button type="button" class="seg-btn" data-panel="VA">VA (Deep Contrast)</button>
+            <button type="button" class="seg-btn" data-panel="TN">TN (Fast, Narrow)</button>
+          </div>
+          <button type="button" class="toggle-btn" id="lcd-remove-polarizer" aria-pressed="false">
+            Remove Front Polarizer
+          </button>
+        </div>
+
+        <div class="lab-canvas-wrap">
+          <div id="lab-lcd-stage" class="html-stage"></div>
+        </div>
+
+        <div class="lab-controls-grid">
+          <div class="control-block">
+            <label for="lcd-voltage">
+              Cell Voltage <span class="mono-val" id="lcd-voltage-val">0.0 V</span>
+            </label>
+            <input type="range" id="lcd-voltage" min="0" max="5" step="0.05" value="0" />
+            <div class="control-subnote">0V = 90° twist (open) · 5V = 0° flat (blocked)</div>
+          </div>
+          <div class="control-block">
+            <label for="lcd-angle">
+              Viewing Angle <span class="mono-val" id="lcd-angle-val">0°</span>
+            </label>
+            <input type="range" id="lcd-angle" min="-75" max="75" step="1" value="0" />
+            <div class="control-subnote">Watch how TN shifts/inverts off-axis vs. IPS</div>
+          </div>
+        </div>
+
+        <div class="lab-telemetry">
+          <div class="telemetry-item">
+            <span class="tel-label">Wave Twist</span>
+            <span class="tel-val" id="lcd-twist-val">90°</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label">Transmission</span>
+            <span class="tel-val" id="lcd-trans-val">100.0%</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label">Static Contrast</span>
+            <span class="tel-val" id="lcd-contrast-val">1,000 : 1</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label">Off-Axis Shift</span>
+            <span class="tel-val" id="lcd-shift-val">None</span>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <hr class="beginner-hr" />
+
+    <!-- Chapter 3: Mini-LED -->
+    <article class="chapter" id="miniled">
+      <div class="prose">
+        <h2>03 · Mini LED Dimming</h2>
+        <p>
+          Since LCD backlights can't turn off every single pixel, engineers split the light into smaller zones and dim the dark spots.
+        </p>
+        <ul>
+          <li><strong>Edge lit (1 zone):</strong> One bright subtitle lights up the whole screen.</li>
+          <li><strong>Mini LED:</strong> Packs hundreds or thousands of tiny dimming zones behind the screen.</li>
+        </ul>
+        <p>
+          It's way better, though bright stuff on a black background can still cause a fuzzy halo, called <strong>blooming</strong>.
+        </p>
+      </div>
+
+      <section class="lab-card" data-lab="miniled" id="lab-miniled">
+        <div class="lab-header">
+          <div class="lab-title-group">
+            <span class="lab-badge">LAB 03 · LOCAL DIMMING</span>
+            <h3>Backlight Zones &amp; Blooming Simulator</h3>
+          </div>
+          <span class="lab-explored-pill">✓ Explored</span>
+        </div>
+        <p class="lab-prompt">
+          <strong>Try this:</strong> Drag the glowing star across the night sky, turn on
+          <em>X-Ray Backlight Grid</em>, and step from <em>Edge-Lit (1 Zone)</em> up to
+          <em>Per-Pixel (OLED)</em>.
+        </p>
+
+        <div class="lab-toolbar">
+          <div class="segmented" id="miniled-zone-group" role="group" aria-label="Dimming Architecture">
+            <button type="button" class="seg-btn" data-zones="1">Edge-Lit (1)</button>
+            <button type="button" class="seg-btn" data-zones="16">16 Zones</button>
+            <button type="button" class="seg-btn active" data-zones="64">64 Zones</button>
+            <button type="button" class="seg-btn" data-zones="256">Mini-LED (256)</button>
+            <button type="button" class="seg-btn" data-zones="oled">OLED (Per-Pixel)</button>
+          </div>
+          <button type="button" class="toggle-btn" id="miniled-xray" aria-pressed="true">
+            X-Ray Backlight Grid
+          </button>
+        </div>
+
+        <div class="lab-canvas-wrap">
+          <div id="lab-miniled-stage" class="html-stage"></div>
+        </div>
+
+        <div class="lab-controls-grid">
+          <div class="control-block">
+            <div class="control-label">Test Scene</div>
+            <div class="segmented" id="miniled-scene-group">
+              <button type="button" class="seg-btn active" data-scene="starfield">Draggable Star &amp; Moon</button>
+              <button type="button" class="seg-btn" data-scene="subtitles">Subtitles on Night Sky</button>
+            </div>
+          </div>
+          <div class="control-block">
+            <label for="miniled-brightness">
+              Peak Highlight Brightness <span class="mono-val" id="miniled-bright-val">100%</span>
+            </label>
+            <input type="range" id="miniled-brightness" min="25" max="100" value="100" />
+          </div>
+        </div>
+
+        <div class="lab-telemetry">
+          <div class="telemetry-item">
+            <span class="tel-label">Active Zones Lit</span>
+            <span class="tel-val" id="miniled-active-zones">--</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label">Blooming Halo</span>
+            <span class="tel-val" id="miniled-halo-val">Moderate</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label">Night Sky Black Level</span>
+            <span class="tel-val" id="miniled-black-val">0.08 nits</span>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <hr class="beginner-hr" />
+
+    <!-- Chapter 4: OLED & AMOLED -->
+    <article class="chapter" id="oled">
+      <div class="prose">
+        <h2>04 · OLED &amp; AMOLED</h2>
+        <p>
+          OLED skips the backlight completely. Every pixel makes its own light, so to show pure black, it just turns off. That means awesome contrast, zero blooming, and Dark Mode actually saves a ton of battery. The catch is <strong>burn in</strong>, where leaving the same bright icon sitting in one spot for years wears out those pixels faster and leaves a faint ghost.
+        </p>
+      </div>
+
+      <section class="lab-card" data-lab="oled" id="lab-oled">
+        <div class="lab-header">
+          <div class="lab-title-group">
+            <span class="lab-badge">LAB 04 · EMISSIVE PHYSICS</span>
+            <h3>AMOLED Stack, Power Meter &amp; Burn-In</h3>
+          </div>
+          <span class="lab-explored-pill">✓ Explored</span>
+        </div>
+        <p class="lab-prompt">
+          <strong>Try this:</strong> Explore all three tabs—drop current to 0% for true black,
+          flip Dark Mode to watch power plummet, and scrub Burn-In to 5 Years on a 50% grey screen.
+        </p>
+
+        <div class="lab-toolbar">
+          <div class="segmented" id="oled-tab-group" role="tablist" aria-label="OLED Experiment">
+            <button type="button" class="seg-btn active" data-tab="stack" role="tab">A · Emissive Stack</button>
+            <button type="button" class="seg-btn" data-tab="power" role="tab">B · Dark Mode Power</button>
+            <button type="button" class="seg-btn" data-tab="burnin" role="tab">C · Organic Burn-In</button>
+          </div>
+        </div>
+
+        <div class="lab-canvas-wrap">
+          <div id="lab-oled-stage" class="html-stage"></div>
+        </div>
+
+        <!-- Tab A Controls -->
+        <div class="lab-controls-grid oled-panel" data-panel="stack">
+          <div class="control-block">
+            <label for="oled-current">
+              Pixel Drive Current <span class="mono-val" id="oled-current-val">65%</span>
+            </label>
+            <input type="range" id="oled-current" min="0" max="100" value="65" />
+          </div>
+          <div class="control-block">
+            <div class="control-label">Emitter Bandgap Color</div>
+            <div class="segmented" id="oled-color-group">
+              <button type="button" class="seg-btn active" data-emitter="red">Red</button>
+              <button type="button" class="seg-btn" data-emitter="green">Green</button>
+              <button type="button" class="seg-btn" data-emitter="blue">Blue</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab B Controls -->
+        <div class="lab-controls-grid oled-panel hidden" data-panel="power">
+          <div class="control-block">
+            <div class="control-label">Phone Interface Theme</div>
+            <div class="segmented" id="oled-theme-group">
+              <button type="button" class="seg-btn active" data-theme="light">Light Mode</button>
+              <button type="button" class="seg-btn" data-theme="dark">True Dark Mode</button>
+              <button type="button" class="seg-btn" data-theme="mixed">Mixed Wallpaper</button>
+            </div>
+          </div>
+          <div class="control-block">
+            <label for="oled-brightness">
+              Screen Brightness <span class="mono-val" id="oled-bright-val">80%</span>
+            </label>
+            <input type="range" id="oled-brightness" min="15" max="100" value="80" />
+          </div>
+        </div>
+
+        <!-- Tab C Controls -->
+        <div class="lab-controls-grid oled-panel hidden" data-panel="burnin">
+          <div class="control-block">
+            <label for="oled-years">
+              Static UI Usage Time <span class="mono-val" id="oled-years-val">0.0 yrs</span>
+            </label>
+            <input type="range" id="oled-years" min="0" max="5" step="0.1" value="0" />
+          </div>
+          <div class="control-block">
+            <div class="control-label">Inspection Screen</div>
+            <button type="button" class="toggle-btn" id="oled-grey-test" aria-pressed="false">
+              Switch to 50% Grey Test Screen
+            </button>
+          </div>
+        </div>
+
+        <div class="lab-telemetry">
+          <div class="telemetry-item">
+            <span class="tel-label" id="oled-tel-1-label">Pixel Luminance</span>
+            <span class="tel-val" id="oled-tel-1-val">325 nits</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label" id="oled-tel-2-label">Current Flow</span>
+            <span class="tel-val" id="oled-tel-2-val">Active</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label" id="oled-tel-3-label">Contrast Ratio</span>
+            <span class="tel-val" id="oled-tel-3-val">∞ : 1</span>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <hr class="beginner-hr" />
+
+    <!-- Chapter 5: E-Ink -->
+    <article class="chapter" id="eink">
+      <div class="prose">
+        <h2>05 · E Ink Paper</h2>
+        <p>
+          E readers don't glow, they literally move tiny black and white ink particles around inside oil. Put a charge on top and white floats up, flip it and black rises. Once the particles move, they stay stuck there using zero power. That's why e readers last weeks on one charge, even though they refresh slowly and sometimes flash to clear out leftover ink, called <strong>ghosting</strong>.
+        </p>
+      </div>
+
+      <section class="lab-card" data-lab="eink" id="lab-eink">
+        <div class="lab-header">
+          <div class="lab-title-group">
+            <span class="lab-badge">LAB 05 · ELECTROPHORETIC PAPER</span>
+            <h3>Charged Microcapsules &amp; Sunlight Contrast</h3>
+          </div>
+          <span class="lab-explored-pill">✓ Explored</span>
+        </div>
+        <p class="lab-prompt">
+          <strong>Try this:</strong> Click or drag across the 8 capsules to flip their polarity, crank
+          Ambient Light to Direct Sunlight, then test <em>Quick Flip (Ghosting)</em> vs.
+          <em>Full Flash Refresh</em>.
+        </p>
+
+        <div class="lab-toolbar">
+          <button type="button" class="btn-lab-action" id="eink-ghost">Quick Page Flip (Ghosting)</button>
+          <button type="button" class="btn-lab-action" id="eink-refresh">Full Flash Refresh</button>
+          <button type="button" class="toggle-btn" id="eink-frontlight" aria-pressed="false">
+            Frontlight: Off
+          </button>
+        </div>
+
+        <div class="lab-canvas-wrap">
+          <div id="lab-eink-stage" class="html-stage"></div>
+        </div>
+
+        <div class="lab-controls-grid">
+          <div class="control-block">
+            <label for="eink-lux">
+              Ambient Light <span class="mono-val" id="eink-lux-val">300 lux · Indoor</span>
+            </label>
+            <input type="range" id="eink-lux" min="0" max="100" value="35" />
+            <div class="control-subnote">0 = Pitch Dark · 35 = Indoor · 100 = Direct Sun (50,000 lux)</div>
+          </div>
+          <div class="control-block">
+            <div class="control-label">Quick Pattern</div>
+            <div class="segmented" id="eink-pattern-group">
+              <button type="button" class="seg-btn" data-pat="alt">Checker</button>
+              <button type="button" class="seg-btn" data-pat="white">All White</button>
+              <button type="button" class="seg-btn" data-pat="black">All Black</button>
+              <button type="button" class="seg-btn active" data-pat="word">Binary</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-telemetry">
+          <div class="telemetry-item">
+            <span class="tel-label">Holding Power</span>
+            <span class="tel-val" id="eink-power-val">0.0 mW</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label">Ghosting Level</span>
+            <span class="tel-val" id="eink-ghost-val">0%</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label">Sunlight Readability</span>
+            <span class="tel-val" id="eink-sun-val">Excellent</span>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <hr class="beginner-hr" />
+
+    <!-- Chapter 6: CRT, MicroLED & Motion Clarity -->
+    <article class="chapter" id="motion">
+      <div class="prose">
+        <h2>06 · CRT &amp; Motion</h2>
+        <p>
+          Old bulky CRT TVs shot an electron beam across the glass 60 times a second, painting one glowing dot at a time. That flicker actually made fast motion look super sharp. Modern flat screens leave each frame up longer, which can make moving stuff look slightly blurry unless you use high refresh rates (120Hz+) or <strong>Black Frame Insertion</strong>, which flashes black between frames.
+        </p>
+        <p>
+          As for the future? <strong>MicroLED</strong> does everything OLED does, no backlight, true black, crazy bright, without any burn in. It's just way too expensive right now.
+        </p>
+      </div>
+
+      <section class="lab-card" data-lab="motion" id="lab-motion">
+        <div class="lab-header">
+          <div class="lab-title-group">
+            <span class="lab-badge">LAB 06 · TIME &amp; MOTION</span>
+            <h3>Slow-Motion CRT Raster Gun &amp; Sample-and-Hold Clarity</h3>
+          </div>
+          <span class="lab-explored-pill">✓ Explored</span>
+        </div>
+        <p class="lab-prompt">
+          <strong>Try this:</strong> Slow the CRT beam down to <em>1/500×</em> to watch it paint line
+          by line, then track the four moving targets below to compare 30Hz, 60Hz, 120Hz, and BFI.
+        </p>
+
+        <div class="dual-lab-stack">
+          <div>
+            <div class="sublab-header">
+              <span>Part A · CRT Electron Gun &amp; Phosphor Decay</span>
+              <span class="mono-val" id="crt-beam-pos">Scanline 0 / 16</span>
+            </div>
+            <div class="lab-canvas-wrap">
+              <div id="lab-crt-stage" class="html-stage"></div>
+            </div>
+            <div class="lab-controls-grid compact">
+              <div class="control-block">
+                <label for="crt-timescale">
+                  Time Scale <span class="mono-val" id="crt-timescale-val">1/50× Slow-Mo</span>
+                </label>
+                <input type="range" id="crt-timescale" min="0" max="2" step="1" value="1" />
+              </div>
+              <div class="control-block">
+                <label for="crt-decay">
+                  Phosphor Persistence <span class="mono-val" id="crt-decay-val">Medium</span>
+                </label>
+                <input type="range" id="crt-decay" min="15" max="95" value="55" />
+              </div>
+            </div>
+          </div>
+
+          <div class="sublab-divider"></div>
+
+          <div>
+            <div class="sublab-header">
+              <span>Part B · Refresh Rate &amp; Sample-and-Hold Motion Blur</span>
+              <span class="mono-val" id="motion-speed-readout">360 px/s</span>
+            </div>
+            <div class="lab-canvas-wrap">
+              <div id="lab-motion-stage" class="html-stage"></div>
+            </div>
+            <div class="lab-controls-grid compact">
+              <div class="control-block">
+                <label for="motion-speed">
+                  Scroll Speed <span class="mono-val" id="motion-speed-val">360 px/s</span>
+                </label>
+                <input type="range" id="motion-speed" min="120" max="680" step="20" value="360" />
+              </div>
+              <div class="control-block btn-row">
+                <button type="button" class="toggle-btn active" id="motion-blur-sim" aria-pressed="true">
+                  Eye-Tracking Blur Sim: On
+                </button>
+                <button type="button" class="btn-lab-action" id="motion-pause">Pause</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <hr class="beginner-hr" />
+
+    <!-- Chapter 7: The Great Display Showdown -->
+    <article class="chapter" id="showdown">
+      <div class="prose">
+        <h2>07 · Display Showdown</h2>
+        <p>
+          Every screen type has tradeoffs. Use the split screen slider to compare two screens side by side, then mess with the Sunlight and Viewing Angle sliders to see which one holds up best.
+        </p>
+      </div>
+
+      <section class="lab-card" data-lab="showdown" id="lab-showdown">
+        <div class="lab-header">
+          <div class="lab-title-group">
+            <span class="lab-badge">LAB 07 · COMPARATOR</span>
+            <h3>Split-Screen Optical &amp; Radar Showdown</h3>
+          </div>
+          <span class="lab-explored-pill">✓ Explored</span>
+        </div>
+        <p class="lab-prompt">
+          <strong>Try this:</strong> Compare <em>AMOLED</em> vs. <em>E-Ink</em> and crank Ambient
+          Sunlight up to Direct Sun—or compare <em>IPS LCD</em> vs. <em>MicroLED</em> off-axis at 65°.
+        </p>
+
+        <div class="lab-toolbar showdown-selects">
+          <label class="select-wrap">
+            <span class="select-dot left-dot"></span>
+            Left Display
+            <select id="showdown-left">
+              <option value="ips">IPS LCD</option>
+              <option value="miniled">Mini-LED LCD</option>
+              <option value="amoled" selected>AMOLED</option>
+              <option value="eink">E-Ink</option>
+              <option value="crt">CRT</option>
+              <option value="microled">MicroLED</option>
+            </select>
+          </label>
+          <span class="vs-pill">VS</span>
+          <label class="select-wrap">
+            <span class="select-dot right-dot"></span>
+            Right Display
+            <select id="showdown-right">
+              <option value="ips" selected>IPS LCD</option>
+              <option value="miniled">Mini-LED LCD</option>
+              <option value="amoled">AMOLED</option>
+              <option value="eink">E-Ink</option>
+              <option value="crt">CRT</option>
+              <option value="microled">MicroLED</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="lab-canvas-wrap">
+          <div id="lab-showdown-stage" class="html-stage"></div>
+        </div>
+
+        <div class="showdown-lower">
+          <div class="showdown-sliders">
+            <div class="control-block">
+              <label for="showdown-sun">
+                Ambient Sunlight <span class="mono-val" id="showdown-sun-val">15% · Room</span>
+              </label>
+              <input type="range" id="showdown-sun" min="0" max="100" value="15" />
+            </div>
+            <div class="control-block">
+              <label for="showdown-angle">
+                Viewing Angle <span class="mono-val" id="showdown-angle-val">0°</span>
+              </label>
+              <input type="range" id="showdown-angle" min="0" max="70" value="0" />
+            </div>
+            <div class="showdown-notes" id="showdown-notes"></div>
+          </div>
+
+          <div class="radar-card">
+            <div class="radar-title">6-Axis Engineering Profile</div>
+            <div id="showdown-chart" class="html-chart" role="img" aria-label="Display technology comparison bar chart"></div>
+            <div class="radar-legend" id="showdown-legend"></div>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <hr class="beginner-hr" />
+
+    <!-- Chapter 8: Display Engineer Challenge -->
+    <article class="chapter" id="challenge">
+      <div class="prose">
+        <h2>08 · Engineer Challenge</h2>
+        <p>Pick the best screen for 5 real world jobs:</p>
+        <ol>
+          <li>Solar powered bus stop sign (sunny all day, tiny battery)</li>
+          <li>Ultra thin foldable phone (needs to bend and save battery)</li>
+          <li>Bright living room sports TV (sunny windows, bright static scoreboards)</li>
+          <li>Zero blur retro/esports gaming (super sharp fast motion)</li>
+          <li>Dream movie monitor with no budget limit (perfect blacks, no burn in)</li>
+        </ol>
+      </div>
+
+      <section class="lab-card" data-lab="challenge" id="lab-challenge">
+        <div class="lab-header">
+          <div class="lab-title-group">
+            <span class="lab-badge">LAB 08 · FINAL CHALLENGE</span>
+            <h3>Match the Screen to the Product (5 Scenarios)</h3>
+          </div>
+          <span class="lab-explored-pill">✓ Explored</span>
+        </div>
+
+        <div class="challenge-scorebar">
+          <span class="mono-val" id="challenge-progress">Answered: 0 / 5</span>
+          <span class="mono-val score-accent" id="challenge-score">Score: 0 / 5</span>
+          <button type="button" class="btn-lab-action" id="challenge-reset">Reset Challenge</button>
+        </div>
+
+        <div id="challenge-container" class="challenge-list"></div>
+        <div id="challenge-summary" class="challenge-summary hidden"></div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="footer" id="guestbook">
+    <div class="footer-inner">
+      <center>
+        <div class="construction-bar" aria-hidden="true"></div>
+
+        <!-- Retro Hit Counter -->
+        <div class="counter-box">
+          <font face="Arial" size="2"><b>YOU ARE VISITOR NUMBER:</b></font>
+          <table class="hit-counter-table" border="3" cellpadding="4" cellspacing="0" align="center">
+            <tr>
+              <td class="hit-counter" id="hit-counter">004829</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Interactive Guestbook -->
+        <div class="guestbook-wrap">
+          <h3><font face="Comic Sans MS">&#9998; Sign My Guestbook! &#9998;</font></h3>
+          <form id="guestbook-form" class="guestbook-form">
+            <label>
+              <b>Your Handle:</b>
+              <input type="text" id="gb-name" maxlength="24" placeholder="CoolDude98" required />
+            </label>
+            <label>
+              <b>Message:</b>
+              <input type="text" id="gb-msg" maxlength="100" placeholder="Sweet website!! CRT rules!" required />
+            </label>
+            <button type="submit" class="btn-lab-action">Post Entry!</button>
+          </form>
+
+          <table id="guestbook-table" class="guestbook-table" border="2" cellpadding="5" cellspacing="1" align="center">
+            <thead>
+              <tr bgcolor="#000080">
+                <th><font color="#ffffff">Date</font></th>
+                <th><font color="#ffffff">Handle</font></th>
+                <th><font color="#ffffff">Comment</font></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <p class="mailto-line">
+          <a href="#top">Back to Top &#8593;</a> &nbsp;|&nbsp;
+          <span class="blink-90s"><b>EMAIL ME:</b></span>
+          <a href="#guestbook">webmaster@screens-zone.geocities</a>
+        </p>
+        <div class="construction-bar" aria-hidden="true"></div>
+      </center>
+    </div>
+  </footer>
+
+  <script>
+(() => {
+const { initSubpixelLab } = (() => {
+// Lab 1: Subpixel Geometry & Color Mixing (100% Basic HTML <div> and <table>)
+
+function initSubpixelLab() {
+  const stage = document.getElementById('lab-subpixels-stage');
+  if (!stage) return;
+
+  const zoomInput = document.getElementById('subpixel-zoom');
+  const zoomVal = document.getElementById('subpixel-zoom-val');
+  const rInput = document.getElementById('subpixel-r');
+  const gInput = document.getElementById('subpixel-g');
+  const bInput = document.getElementById('subpixel-b');
+  const rVal = document.getElementById('subpixel-r-val');
+  const gVal = document.getElementById('subpixel-g-val');
+  const bVal = document.getElementById('subpixel-b-val');
+  const hexOut = document.getElementById('subpixel-hex');
+  const wOut = document.getElementById('subpixel-w-val');
+  const coneL = document.getElementById('cone-l');
+  const coneM = document.getElementById('cone-m');
+  const coneS = document.getElementById('cone-s');
+  const swatches = Array.from(document.querySelectorAll('#subpixel-swatches .swatch'));
+  const modeBtns = Array.from(document.querySelectorAll('#subpixel-mode-group .seg-btn'));
+  const layoutBtns = Array.from(document.querySelectorAll('#subpixel-layout-group .seg-btn'));
+  const rgbBlock = document.getElementById('subpixel-rgb-sliders');
+
+  // Simple 10x12 sunset + RGB test scene built as a pure HTML table
+  const sceneRows = 10;
+  const sceneCols = 12;
+  const sceneGrid = [];
+  for (let row = 0; row < sceneRows; row++) {
+    const arr = [];
+    for (let col = 0; col < sceneCols; col++) {
+      let rgb = [20, 36, 84];
+      let ch = '';
+      if (row === 1 && col === 1) { rgb = [0, 229, 255]; ch = 'C'; }
+      else if (row === 1 && col === 2) { rgb = [255, 46, 196]; ch = 'M'; }
+      else if (row === 1 && col === 3) { rgb = [255, 230, 0]; ch = 'Y'; }
+      else if (row === 1 && col === 8) { rgb = [255, 50, 50]; ch = 'R'; }
+      else if (row === 1 && col === 9) { rgb = [30, 220, 80]; ch = 'G'; }
+      else if (row === 1 && col === 10) { rgb = [50, 120, 255]; ch = 'B'; }
+      else if (row === 0 || row === 1) rgb = [22, 32, 74];
+      else if (row === 2 || row === 3) rgb = [92, 44, 130];
+      else if (row === 4) rgb = [215, 88, 70];
+      else if (row === 5) rgb = [255, 195, 78];
+      else if (row === 6) rgb = [30, 38, 60];
+      else if (row === 7) rgb = [22, 70, 108];
+      else rgb = [12, 32, 62];
+
+      // Sun disc
+      if (row >= 3 && row <= 5 && col >= 5 && col <= 6) {
+        rgb = row === 4 ? [255, 250, 185] : [255, 220, 85];
+      }
+      // Water shimmer
+      if (row >= 7 && (col === 5 || col === 6)) {
+        rgb = [255, 215, 100];
+      }
+      arr.push({ rgb, ch });
+    }
+    sceneGrid.push(arr);
+  }
+
+  const state = {
+    r: 255,
+    g: 210,
+    b: 40,
+    zoom: 18,
+    layout: 'rgb',
+    mode: 'solid',
+    selRow: 4,
+    selCol: 5,
+  };
+
+  function toHex(r, g, b) {
+    return (
+      '#' +
+      [r, g, b]
+        .map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0'))
+        .join('')
+        .toUpperCase()
+    );
+  }
+
+  function buildSubpixelCell(r, g, b, sizePx, row, col, showGap) {
+    const cell = document.createElement('div');
+    cell.className = 'subpixel-cell' + (state.layout === 'pentile' ? ' pentile' : '');
+    cell.style.width = `${sizePx}px`;
+    cell.style.height = `${sizePx}px`;
+
+    if (!showGap) {
+      cell.style.backgroundColor = `rgb(${r},${g},${b})`;
+      return cell;
+    }
+
+    const gap = Math.max(1, Math.round(sizePx * 0.06));
+    cell.style.backgroundColor = '#000000';
+    cell.style.padding = `${gap}px`;
+    cell.style.gap = `${gap}px`;
+
+    if (state.layout === 'rgb') {
+      [`rgb(${r},0,0)`, `rgb(0,${g},0)`, `rgb(0,0,${b})`].forEach((c) => {
+        const s = document.createElement('span');
+        s.className = 'sp-bar';
+        s.style.backgroundColor = c;
+        cell.appendChild(s);
+      });
+    } else if (state.layout === 'pentile') {
+      const isEven = (row + col) % 2 === 0;
+      const d = document.createElement('span');
+      d.className = 'sp-diamond';
+      d.style.backgroundColor = isEven ? `rgb(${r},0,0)` : `rgb(0,0,${b})`;
+      cell.appendChild(d);
+
+      const g1 = document.createElement('span');
+      g1.className = 'sp-green-dot tl';
+      g1.style.backgroundColor = `rgb(0,${g},0)`;
+      cell.appendChild(g1);
+
+      const g2 = document.createElement('span');
+      g2.className = 'sp-green-dot br';
+      g2.style.backgroundColor = `rgb(0,${g},0)`;
+      cell.appendChild(g2);
+    } else {
+      const wVal = Math.min(r, g, b);
+      const rr = Math.max(0, Math.round(r - wVal * 0.65));
+      const gg = Math.max(0, Math.round(g - wVal * 0.65));
+      const bb = Math.max(0, Math.round(b - wVal * 0.65));
+      const w = Math.round(wVal);
+      [`rgb(${w},${w},${w})`, `rgb(${rr},0,0)`, `rgb(0,${gg},0)`, `rgb(0,0,${bb})`].forEach((c) => {
+        const s = document.createElement('span');
+        s.className = 'sp-bar';
+        s.style.backgroundColor = c;
+        cell.appendChild(s);
+      });
+    }
+    return cell;
+  }
+
+  function updateTelemetry(r, g, b) {
+    hexOut.textContent = toHex(r, g, b);
+    const rn = r / 255;
+    const gn = g / 255;
+    const bn = b / 255;
+    coneL.style.width = `${Math.min(100, Math.round((0.74 * rn + 0.26 * gn) * 100))}%`;
+    coneM.style.width = `${Math.min(100, Math.round((0.24 * rn + 0.68 * gn + 0.08 * bn) * 100))}%`;
+    coneS.style.width = `${Math.min(100, Math.round((0.92 * bn + 0.08 * gn) * 100))}%`;
+    const wVal = Math.min(r, g, b);
+    wOut.textContent = state.layout === 'wrgb' ? `${Math.round((wVal / 255) * 100)}% Active` : 'Not Present';
+  }
+
+  function render() {
+    stage.innerHTML = '';
+
+    if (state.mode === 'solid') {
+      const wrap = document.createElement('div');
+      wrap.className = 'subpixel-grid-wrap';
+      const showSubpixels = state.zoom >= 5;
+      const cellSize = Math.round(12 + ((state.zoom - 1) / 39) * 52);
+      const cols = Math.min(26, Math.max(8, Math.floor(780 / cellSize)));
+      const rows = Math.min(14, Math.max(4, Math.floor(312 / cellSize)));
+
+      wrap.style.display = 'grid';
+      wrap.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+      wrap.style.alignContent = 'center';
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          wrap.appendChild(buildSubpixelCell(state.r, state.g, state.b, cellSize, r, c, showSubpixels));
+        }
+      }
+
+      const preview = document.createElement('div');
+      preview.className = 'subpixel-preview-card';
+      preview.innerHTML = `
+        <div class="subpixel-preview-swatch" style="background:rgb(${state.r},${state.g},${state.b})"></div>
+        <div>
+          <b>FROM 1 FOOT</b><br />
+          ${state.zoom.toFixed(1)}× Zoom<br />
+          ${state.layout.toUpperCase()}
+        </div>
+      `;
+      wrap.appendChild(preview);
+      stage.appendChild(wrap);
+      updateTelemetry(state.r, state.g, state.b);
+    } else {
+      const layout = document.createElement('div');
+      layout.className = 'subpixel-scene-layout';
+
+      const table = document.createElement('table');
+      table.className = 'scene-table';
+      for (let r = 0; r < sceneRows; r++) {
+        const tr = document.createElement('tr');
+        for (let c = 0; c < sceneCols; c++) {
+          const td = document.createElement('td');
+          const { rgb, ch } = sceneGrid[r][c];
+          td.style.backgroundColor = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+          if (ch) td.textContent = ch;
+          if (r === state.selRow && c === state.selCol) td.classList.add('selected-cell');
+          td.addEventListener('click', () => {
+            state.selRow = r;
+            state.selCol = c;
+            render();
+          });
+          td.addEventListener('pointerenter', (e) => {
+            if (e.buttons === 1) {
+              state.selRow = r;
+              state.selCol = c;
+              render();
+            }
+          });
+          tr.appendChild(td);
+        }
+        table.appendChild(tr);
+      }
+
+      const loupe = document.createElement('div');
+      loupe.className = 'loupe-panel';
+      const title = document.createElement('div');
+      title.className = 'loupe-title';
+      title.textContent = `3×3 HTML Loupe (${state.layout.toUpperCase()})`;
+      loupe.appendChild(title);
+
+      const grid = document.createElement('div');
+      grid.className = 'loupe-grid';
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const rr = Math.max(0, Math.min(sceneRows - 1, state.selRow + dr));
+          const cc = Math.max(0, Math.min(sceneCols - 1, state.selCol + dc));
+          const [sr, sg, sb] = sceneGrid[rr][cc].rgb;
+          grid.appendChild(buildSubpixelCell(sr, sg, sb, 58, rr, cc, true));
+        }
+      }
+      loupe.appendChild(grid);
+
+      const [cr, cg, cb] = sceneGrid[state.selRow][state.selCol].rgb;
+      const note = document.createElement('div');
+      note.className = 'loupe-note';
+      note.textContent = `Selected pixel: ${toHex(cr, cg, cb)} · Click or drag any tile!`;
+      loupe.appendChild(note);
+
+      layout.appendChild(table);
+      layout.appendChild(loupe);
+      stage.appendChild(layout);
+      updateTelemetry(cr, cg, cb);
+    }
+  }
+
+  function syncSliders() {
+    rInput.value = state.r;
+    gInput.value = state.g;
+    bInput.value = state.b;
+    rVal.textContent = state.r;
+    gVal.textContent = state.g;
+    bVal.textContent = state.b;
+    zoomVal.textContent = `${state.zoom.toFixed(1)}×`;
+    rgbBlock.style.opacity = state.mode === 'solid' ? '1' : '0.45';
+  }
+
+  zoomInput.addEventListener('input', () => {
+    state.zoom = parseFloat(zoomInput.value);
+    syncSliders();
+    render();
+  });
+
+  [rInput, gInput, bInput].forEach((input, idx) => {
+    input.addEventListener('input', () => {
+      const val = parseInt(input.value, 10);
+      if (idx === 0) state.r = val;
+      if (idx === 1) state.g = val;
+      if (idx === 2) state.b = val;
+      swatches.forEach((sw) => sw.classList.remove('active'));
+      if (state.mode !== 'solid') {
+        state.mode = 'solid';
+        modeBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.mode === 'solid'));
+      }
+      syncSliders();
+      render();
+    });
+  });
+
+  swatches.forEach((sw) => {
+    sw.addEventListener('click', () => {
+      const [r, g, b] = sw.dataset.rgb.split(',').map(Number);
+      state.r = r;
+      state.g = g;
+      state.b = b;
+      swatches.forEach((s) => s.classList.toggle('active', s === sw));
+      if (state.mode !== 'solid') {
+        state.mode = 'solid';
+        modeBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.mode === 'solid'));
+      }
+      syncSliders();
+      render();
+    });
+  });
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      syncSliders();
+      render();
+    });
+  });
+
+  layoutBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.layout = btn.dataset.layout;
+      layoutBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  syncSliders();
+  render();
+}
+
+return { initSubpixelLab };
+})();
+
+const { initLcdLab } = (() => {
+// Lab 2: Polarized Light & Liquid Crystal Shutter (100% Basic HTML <table> & <div>)
+
+function initLcdLab() {
+  const stage = document.getElementById('lab-lcd-stage');
+  if (!stage) return;
+
+  const voltageInput = document.getElementById('lcd-voltage');
+  const voltageVal = document.getElementById('lcd-voltage-val');
+  const angleInput = document.getElementById('lcd-angle');
+  const angleVal = document.getElementById('lcd-angle-val');
+  const polarBtn = document.getElementById('lcd-remove-polarizer');
+  const panelBtns = Array.from(document.querySelectorAll('#lcd-panel-group .seg-btn'));
+
+  const twistOut = document.getElementById('lcd-twist-val');
+  const transOut = document.getElementById('lcd-trans-val');
+  const contrastOut = document.getElementById('lcd-contrast-val');
+  const shiftOut = document.getElementById('lcd-shift-val');
+
+  const panelSpecs = {
+    IPS: { label: '1,000 : 1', leak: 0.001 },
+    VA: { label: '3,200 : 1', leak: 0.0003 },
+    TN: { label: '800 : 1', leak: 0.0015 },
+  };
+
+  const state = {
+    voltage: 0,
+    angle: 0,
+    panel: 'IPS',
+    frontPolarizerRemoved: false,
+  };
+
+  function computeOptics() {
+    const twistDeg = 90 * (1 - state.voltage / 5);
+    const twistRad = (twistDeg * Math.PI) / 180;
+    const spec = panelSpecs[state.panel];
+
+    let transmission = state.frontPolarizerRemoved ? 1 : Math.pow(Math.sin(twistRad), 2);
+    if (!state.frontPolarizerRemoved) {
+      transmission = spec.leak + transmission * (1 - spec.leak);
+    }
+
+    const absAngle = Math.abs(state.angle);
+    let colorShift = 'None';
+    let r = transmission;
+    let g = transmission;
+    let b = transmission;
+
+    if (state.panel === 'IPS') {
+      const glow = Math.pow(absAngle / 75, 2.2) * 0.14;
+      r = Math.min(1, r * (1 - absAngle * 0.0015) + glow);
+      g = Math.min(1, g * (1 - absAngle * 0.0018) + glow * 0.96);
+      b = Math.min(1, b * (1 - absAngle * 0.0022) + glow * 0.9);
+      colorShift = absAngle > 45 ? 'Mild IPS Glow' : absAngle > 25 ? 'Minimal' : 'None';
+    } else if (state.panel === 'VA') {
+      const wash = Math.pow(absAngle / 75, 1.8) * 0.24;
+      r = Math.min(1, r * (1 - absAngle * 0.002) + wash);
+      g = Math.min(1, g * (1 - absAngle * 0.002) + wash);
+      b = Math.min(1, b * (1 - absAngle * 0.0016) + wash * 1.05);
+      colorShift = absAngle > 35 ? 'Gamma Washout' : absAngle > 20 ? 'Slight Haze' : 'None';
+    } else {
+      const tnFactor = Math.pow(absAngle / 75, 1.45);
+      if (state.angle > 30) {
+        r = Math.min(1, r * (1 - tnFactor * 0.35) + tnFactor * 0.35);
+        g = Math.min(1, g * (1 - tnFactor * 0.4) + tnFactor * 0.28);
+        b = Math.max(0, b * (1 - tnFactor * 0.65));
+        colorShift = absAngle > 50 ? 'Heavy Inversion' : 'Yellow Shift';
+      } else if (state.angle < -30) {
+        r = Math.max(0, r * (1 - tnFactor * 0.5));
+        g = Math.max(0, g * (1 - tnFactor * 0.52));
+        b = Math.max(0, b * (1 - tnFactor * 0.35));
+        colorShift = absAngle > 50 ? 'Dark Inversion' : 'Blue/Dark Shift';
+      } else {
+        colorShift = absAngle > 15 ? 'Mild Shift' : 'None';
+      }
+    }
+
+    return {
+      twistDeg,
+      transmission,
+      outRgb: [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)],
+      contrastLabel: state.frontPolarizerRemoved ? '1 : 1 (Broken)' : spec.label,
+      colorShift,
+    };
+  }
+
+  function render() {
+    const opt = computeOptics();
+    voltageVal.textContent = `${state.voltage.toFixed(2)} V`;
+    angleVal.textContent = `${state.angle > 0 ? '+' : ''}${state.angle}°`;
+    twistOut.textContent = `${Math.round(opt.twistDeg)}°`;
+    transOut.textContent = `${(opt.transmission * 100).toFixed(1)}%`;
+    contrastOut.textContent = opt.contrastLabel;
+    shiftOut.textContent = opt.colorShift;
+
+    const [or, og, ob] = opt.outRgb;
+    const lum = (0.299 * or + 0.587 * og + 0.114 * ob) / 255;
+    const outText = lum > 0.5 ? '#000000' : '#ffffff';
+
+    let rodsHtml = '';
+    for (let i = 0; i < 20; i++) {
+      const col = i % 5;
+      const frac = col / 4;
+      const deg = Math.round(frac * opt.twistDeg);
+      const color = state.voltage > 3.5 ? '#f59e0b' : '#34d399';
+      rodsHtml += `<div class="lcd-rod" style="transform:rotate(${deg}deg);background:${color}"></div>`;
+    }
+
+    stage.innerHTML = `
+      <table class="lcd-table">
+        <tr>
+          <th>1. LED Backlight</th>
+          <th>2. Polarizer 1</th>
+          <th>3. Liquid Crystal</th>
+          <th>4. Polarizer 2</th>
+          <th>5. Eye Output</th>
+        </tr>
+        <tr>
+          <td class="lcd-stage-cell lcd-led-box">
+            WHITE<br />LED<br /><br />Always On!
+          </td>
+          <td class="lcd-stage-cell lcd-slit-v"></td>
+          <td class="lcd-stage-cell">
+            <div class="lcd-rods-grid">${rodsHtml}</div>
+            <div class="lcd-wave-pill">${Math.round(opt.twistDeg)}° Twist (${state.voltage.toFixed(1)}V)</div>
+          </td>
+          <td class="lcd-stage-cell ${state.frontPolarizerRemoved ? 'lcd-slit-removed' : 'lcd-slit-h'}">
+            ${state.frontPolarizerRemoved ? '✕<br />REMOVED!' : ''}
+          </td>
+          <td class="lcd-stage-cell lcd-output-swatch" style="background:rgb(${or},${og},${ob});color:${outText}">
+            ${state.frontPolarizerRemoved ? 'PURE WHITE' : `${(opt.transmission * 100).toFixed(0)}% LIT`}<br />
+            <small>${state.panel} @ ${state.angle}°</small>
+          </td>
+        </tr>
+        <tr>
+          <td class="lcd-subcaption">Unpolarized light</td>
+          <td class="lcd-subcaption">Vertical (0°) slits</td>
+          <td class="lcd-subcaption">${state.voltage > 3 ? 'Snapped straight' : 'Twisting light wave'}</td>
+          <td class="lcd-subcaption">${state.frontPolarizerRemoved ? 'No analyzer!' : 'Horizontal (90°) slits'}</td>
+          <td class="lcd-subcaption">What you see</td>
+        </tr>
+      </table>
+    `;
+  }
+
+  voltageInput.addEventListener('input', () => {
+    state.voltage = parseFloat(voltageInput.value);
+    render();
+  });
+
+  angleInput.addEventListener('input', () => {
+    state.angle = parseInt(angleInput.value, 10);
+    render();
+  });
+
+  polarBtn.addEventListener('click', () => {
+    state.frontPolarizerRemoved = !state.frontPolarizerRemoved;
+    polarBtn.setAttribute('aria-pressed', String(state.frontPolarizerRemoved));
+    polarBtn.classList.toggle('active', state.frontPolarizerRemoved);
+    polarBtn.textContent = state.frontPolarizerRemoved ? 'Restore Front Polarizer' : 'Remove Front Polarizer';
+    render();
+  });
+
+  panelBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.panel = btn.dataset.panel;
+      panelBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  render();
+}
+
+return { initLcdLab };
+})();
+
+const { initMiniLedLab } = (() => {
+// Lab 3: Mini-LED Local Dimming & Blooming (100% Basic HTML <div> Grid)
+
+function initMiniLedLab() {
+  const stage = document.getElementById('lab-miniled-stage');
+  if (!stage) return;
+
+  const zoneBtns = Array.from(document.querySelectorAll('#miniled-zone-group .seg-btn'));
+  const sceneBtns = Array.from(document.querySelectorAll('#miniled-scene-group .seg-btn'));
+  const xrayBtn = document.getElementById('miniled-xray');
+  const brightInput = document.getElementById('miniled-brightness');
+  const brightVal = document.getElementById('miniled-bright-val');
+
+  const activeZonesOut = document.getElementById('miniled-active-zones');
+  const haloOut = document.getElementById('miniled-halo-val');
+  const blackOut = document.getElementById('miniled-black-val');
+
+  const state = {
+    zones: '64',
+    scene: 'starfield',
+    xray: true,
+    brightness: 1.0,
+    starX: 52, // percent 8..92
+    starY: 46, // percent 12..85
+    dragging: false,
+  };
+
+  function getGridDims() {
+    if (state.zones === '1') return { cols: 1, rows: 1 };
+    if (state.zones === '16') return { cols: 4, rows: 4 };
+    if (state.zones === '64') return { cols: 8, rows: 8 };
+    if (state.zones === '256') return { cols: 16, rows: 8 };
+    return null; // OLED
+  }
+
+  function render() {
+    const dims = getGridDims();
+    stage.innerHTML = '';
+
+    const hint = document.createElement('div');
+    hint.className = 'miniled-hint';
+    hint.innerHTML = `
+      <span>${state.scene === 'starfield' ? 'Click or drag anywhere on the night sky to move the star!' : 'Click or drag horizontally to move the ship above the subtitles!'}</span>
+      <span>${dims ? `${dims.cols * dims.rows} Zones` : 'Per-Pixel OLED'}</span>
+    `;
+    stage.appendChild(hint);
+
+    const grid = document.createElement('div');
+    grid.className = 'miniled-grid';
+
+    if (!dims) {
+      grid.style.gridTemplateColumns = '1fr';
+      grid.style.background = '#000000';
+      activeZonesOut.textContent = 'Per-Pixel (~2.4%)';
+      haloOut.textContent = 'None (0 px)';
+      blackOut.textContent = '0.000 nits';
+    } else {
+      const { cols, rows } = dims;
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+      const targets = [{ x: state.starX, y: state.starY, r: state.zones === '1' ? 100 : 12 }];
+      if (state.scene === 'starfield') {
+        targets.push({ x: 16, y: 24, r: 10 }); // moon
+      } else {
+        for (let sx = 12; sx <= 88; sx += 12) {
+          targets.push({ x: sx, y: 84, r: 9 });
+        }
+      }
+
+      let litCount = 0;
+      const leakMax = cols === 1 ? 0.3 : cols === 4 ? 0.27 : cols === 8 ? 0.23 : 0.19;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const z = document.createElement('div');
+          z.className = 'miniled-zone' + (state.xray ? ' xray' : '');
+
+          const cx = ((c + 0.5) / cols) * 100;
+          const cy = ((r + 0.5) / rows) * 100;
+          const cellHalfW = 50 / cols;
+          const cellHalfH = 50 / rows;
+
+          let peak = 0;
+          targets.forEach((t) => {
+            const dx = Math.max(0, Math.abs(cx - t.x) - cellHalfW);
+            const dy = Math.max(0, Math.abs(cy - t.y) - cellHalfH);
+            const dist = Math.hypot(dx, dy);
+            if (dist < t.r) {
+              const p = Math.min(1, (1 - dist / t.r) * 1.4) * state.brightness;
+              if (p > peak) peak = p;
+            }
+          });
+
+          if (state.zones === '1') peak = 0.95 * state.brightness;
+
+          if (peak > 0.04) {
+            litCount++;
+            z.classList.add('lit');
+            const alpha = peak * leakMax;
+            z.style.backgroundColor = `rgba(170, 198, 240, ${alpha.toFixed(3)})`;
+            z.style.boxShadow = `0 0 18px rgba(140, 175, 230, ${(alpha * 0.7).toFixed(3)})`;
+            if (state.xray && cols <= 8) {
+              z.textContent = `${Math.round(peak * 100)}%`;
+            }
+          }
+          grid.appendChild(z);
+        }
+      }
+
+      const total = cols * rows;
+      activeZonesOut.textContent = `${litCount} / ${total}`;
+      if (total === 1) {
+        haloOut.textContent = 'Full Screen Washout';
+        blackOut.textContent = `${(0.28 * state.brightness).toFixed(2)} nits`;
+      } else if (total === 16) {
+        haloOut.textContent = 'Severe Blooming';
+        blackOut.textContent = `${(0.16 * state.brightness).toFixed(2)} nits`;
+      } else if (total === 64) {
+        haloOut.textContent = 'Moderate Halo';
+        blackOut.textContent = `${(0.08 * state.brightness).toFixed(2)} nits`;
+      } else {
+        haloOut.textContent = 'Tight Mini-LED Halo';
+        blackOut.textContent = `${(0.02 * state.brightness).toFixed(2)} nits`;
+      }
+    }
+
+    // Foreground elements
+    if (state.scene === 'starfield') {
+      const moon = document.createElement('div');
+      moon.className = 'miniled-moon';
+      moon.style.opacity = String(0.35 + state.brightness * 0.65);
+      moon.textContent = '☾';
+      grid.appendChild(moon);
+    } else {
+      const sub = document.createElement('div');
+      sub.className = 'miniled-subtitle';
+      sub.style.opacity = String(0.35 + state.brightness * 0.65);
+      sub.textContent = '“In space, nobody can hear the backlight.”';
+      grid.appendChild(sub);
+    }
+
+    const star = document.createElement('div');
+    star.className = 'miniled-star';
+    star.style.left = `${state.starX}%`;
+    star.style.top = `${state.scene === 'subtitles' ? Math.min(62, state.starY) : state.starY}%`;
+    star.style.opacity = String(0.35 + state.brightness * 0.65);
+    star.textContent = '★';
+    grid.appendChild(star);
+
+    function moveStar(e) {
+      const rect = grid.getBoundingClientRect();
+      state.starX = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+      state.starY = Math.max(12, Math.min(84, ((e.clientY - rect.top) / rect.height) * 100));
+      render();
+    }
+
+    grid.addEventListener('pointerdown', (e) => {
+      state.dragging = true;
+      moveStar(e);
+    });
+    grid.addEventListener('pointermove', (e) => {
+      if (!state.dragging) return;
+      moveStar(e);
+    });
+    window.addEventListener(
+      'pointerup',
+      () => {
+        state.dragging = false;
+      },
+      { once: true }
+    );
+
+    stage.appendChild(grid);
+  }
+
+  zoneBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.zones = btn.dataset.zones;
+      zoneBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  sceneBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.scene = btn.dataset.scene;
+      sceneBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  xrayBtn.addEventListener('click', () => {
+    state.xray = !state.xray;
+    xrayBtn.setAttribute('aria-pressed', String(state.xray));
+    xrayBtn.classList.toggle('active', state.xray);
+    render();
+  });
+
+  brightInput.addEventListener('input', () => {
+    state.brightness = parseInt(brightInput.value, 10) / 100;
+    brightVal.textContent = `${brightInput.value}%`;
+    render();
+  });
+
+  xrayBtn.classList.add('active');
+  render();
+}
+
+return { initMiniLedLab };
+})();
+
+const { initOledLab } = (() => {
+// Lab 4: AMOLED Emissive Stack, Dark Mode Power & Burn-In (100% Basic HTML)
+
+function initOledLab() {
+  const stage = document.getElementById('lab-oled-stage');
+  if (!stage) return;
+
+  const tabBtns = Array.from(document.querySelectorAll('#oled-tab-group .seg-btn'));
+  const panels = Array.from(document.querySelectorAll('.oled-panel'));
+
+  const currentInput = document.getElementById('oled-current');
+  const currentVal = document.getElementById('oled-current-val');
+  const emitterBtns = Array.from(document.querySelectorAll('#oled-color-group .seg-btn'));
+
+  const themeBtns = Array.from(document.querySelectorAll('#oled-theme-group .seg-btn'));
+  const brightInput = document.getElementById('oled-brightness');
+  const brightVal = document.getElementById('oled-bright-val');
+
+  const yearsInput = document.getElementById('oled-years');
+  const yearsVal = document.getElementById('oled-years-val');
+  const greyTestBtn = document.getElementById('oled-grey-test');
+
+  const t1Label = document.getElementById('oled-tel-1-label');
+  const t1Val = document.getElementById('oled-tel-1-val');
+  const t2Label = document.getElementById('oled-tel-2-label');
+  const t2Val = document.getElementById('oled-tel-2-val');
+  const t3Label = document.getElementById('oled-tel-3-label');
+  const t3Val = document.getElementById('oled-tel-3-val');
+
+  const state = {
+    tab: 'stack',
+    current: 65,
+    emitter: 'red',
+    theme: 'light',
+    brightness: 80,
+    years: 0,
+    greyTest: false,
+  };
+
+  const palette = {
+    red: { rgb: [255, 62, 72], ev: '1.95 eV' },
+    green: { rgb: [45, 235, 115], ev: '2.35 eV' },
+    blue: { rgb: [55, 138, 255], ev: '2.75 eV' },
+  };
+
+  function render() {
+    if (state.tab === 'stack') {
+      const em = palette[state.emitter];
+      const ratio = state.current / 100;
+      const [er, eg, eb] = em.rgb;
+      const activeDots = ratio > 0 ? '<span class="carrier-dot carrier-e">−</span>'.repeat(Math.max(1, Math.round(ratio * 6))) : '<span>Off (no electrons)</span>';
+      const activeHoles = ratio > 0 ? '<span class="carrier-dot carrier-h">+</span>'.repeat(Math.max(1, Math.round(ratio * 6))) : '<span>Off (no holes)</span>';
+      const textCol = ratio < 0.35 ? '#ffffff' : '#000000';
+
+      stage.innerHTML = `
+        <div class="oled-layout">
+          <table class="oled-stack-table">
+            <tr><td style="background:#1f2937;color:#93c5fd">CATHODE (−) · Injects Electrons</td></tr>
+            <tr><td style="background:rgba(59,130,246,0.18)">Electron Transport Layer (ETL)<div class="oled-carrier-row">${activeDots}</div></td></tr>
+            <tr><td style="background:rgba(${er},${eg},${eb},${(0.08 + ratio * 0.48).toFixed(2)});color:${ratio > 0.55 ? '#000000' : '#ffffff'};padding:18px 10px">
+              ★ ORGANIC EMISSIVE LAYER ★<br />
+              ${ratio === 0 ? 'No current — 0 photons emitted' : 'Electrons + Holes collide → Light!'}
+            </td></tr>
+            <tr><td style="background:rgba(244,63,94,0.16)">Hole Transport Layer (HTL)<div class="oled-carrier-row">${activeHoles}</div></td></tr>
+            <tr><td style="background:#27202b;color:#fda4af">ANODE (+) · Injects Holes</td></tr>
+          </table>
+          <div class="oled-pixel-box" style="background:rgb(${Math.round(er * ratio)},${Math.round(eg * ratio)},${Math.round(eb * ratio)});color:${textCol}">
+            <span>${ratio === 0 ? 'OFF' : `${state.current}%`}</span>
+            <small style="font-size:12px;margin-top:6px">${ratio === 0 ? '0.000 nits' : em.ev}</small>
+          </div>
+        </div>
+      `;
+
+      t1Label.textContent = 'Pixel Luminance';
+      t1Val.textContent = ratio === 0 ? '0.000 nits (True Black)' : `${Math.round(ratio * 500)} nits`;
+      t2Label.textContent = 'Current Flow';
+      t2Val.textContent = ratio === 0 ? '0.00 mA (Zero)' : `${(ratio * 1.4).toFixed(2)} mA`;
+      t3Label.textContent = 'Contrast Ratio';
+      t3Val.textContent = '∞ : 1';
+    } else if (state.tab === 'power') {
+      const bri = state.brightness / 100;
+      const apl = state.theme === 'light' ? 0.88 : state.theme === 'dark' ? 0.14 : 0.48;
+      const lcdPower = Math.round(210 + 780 * bri);
+      const amoledPower = Math.round(95 + 940 * bri * apl);
+      const maxP = 1150;
+      const diffPct = Math.round(((lcdPower - amoledPower) / lcdPower) * 100);
+
+      let phoneBg = '#ffffff';
+      let phoneFg = '#111111';
+      let cardBg = '#e5e7eb';
+      if (state.theme === 'dark') {
+        phoneBg = '#000000';
+        phoneFg = '#e2e8f0';
+        cardBg = '#111111';
+      } else if (state.theme === 'mixed') {
+        phoneBg = 'linear-gradient(160deg, #0ea5e9, #6366f1 55%, #09090b)';
+        phoneFg = '#ffffff';
+        cardBg = 'rgba(255,255,255,0.18)';
+      }
+
+      stage.innerHTML = `
+        <div class="oled-layout">
+          <div>
+            <div style="font-family:'Comic Sans MS',cursive;font-size:15px;color:#ffff00;margin-bottom:14px">Live Display Power Draw (mW)</div>
+            <div class="power-bar-group">
+              <div class="power-bar-label"><span>IPS LCD (Backlight Always On)</span><span>${lcdPower} mW</span></div>
+              <div class="power-bar-track"><div class="power-bar-fill" style="width:${Math.round((lcdPower / maxP) * 100)}%;background:#f59e0b"></div></div>
+            </div>
+            <div class="power-bar-group">
+              <div class="power-bar-label"><span>AMOLED (Only Lit Pixels Draw Power)</span><span>${amoledPower} mW</span></div>
+              <div class="power-bar-track"><div class="power-bar-fill" style="width:${Math.round((amoledPower / maxP) * 100)}%;background:${amoledPower < lcdPower ? '#22c55e' : '#ef4444'}"></div></div>
+            </div>
+            <div style="font-weight:bold;font-size:13px;color:${diffPct >= 0 ? '#86efac' : '#fca5a5'}">
+              ${diffPct >= 0 ? `AMOLED saves ${diffPct}% power in this theme!` : `LCD uses ${Math.abs(diffPct)}% less power on full white.`}
+            </div>
+          </div>
+          <div class="oled-phone-mock" style="background:${phoneBg};color:${phoneFg}">
+            <div style="font-size:11px;font-weight:bold;display:flex;justify-content:space-between"><span>9:41</span><span>5G</span></div>
+            <div class="phone-card" style="background:${cardBg}">Hello!</div>
+            <div class="phone-card" style="background:${cardBg}">Messages</div>
+            <div class="phone-card" style="background:${cardBg}">${state.theme.toUpperCase()}</div>
+          </div>
+        </div>
+      `;
+
+      t1Label.textContent = 'LCD Power';
+      t1Val.textContent = `${lcdPower} mW`;
+      t2Label.textContent = 'AMOLED Power';
+      t2Val.textContent = `${amoledPower} mW`;
+      t3Label.textContent = 'Active Lit Pixels (APL)';
+      t3Val.textContent = `${Math.round(apl * 100)}%`;
+    } else {
+      const blueHealth = Math.max(0.35, 1 - state.years * 0.125);
+      const redHealth = Math.max(0.55, 1 - state.years * 0.068);
+      const greenHealth = Math.max(0.62, 1 - state.years * 0.05);
+      const wear = state.years / 5;
+
+      const screenBg = state.greyTest ? '#808080' : '#0f172a';
+      const blueBoxBg = state.greyTest ? `rgba(110,78,52,${(wear * 0.92).toFixed(2)})` : '#3b82f6';
+      const redBoxBg = state.greyTest ? `rgba(74,96,98,${(wear * 0.65).toFixed(2)})` : '#ef4444';
+      const greenBoxBg = state.greyTest ? `rgba(88,76,88,${(wear * 0.48).toFixed(2)})` : '#22c55e';
+      const navBg = state.greyTest ? `rgba(60,55,55,${(wear * 0.85).toFixed(2)})` : '#ffffff';
+
+      stage.innerHTML = `
+        <div class="oled-layout">
+          <div class="burnin-screen" style="background:${screenBg}">
+            <div class="burnin-status" style="color:${state.greyTest ? `rgba(60,50,50,${(0.3 + wear * 0.65).toFixed(2)})` : '#ffffff'}">
+              <span>9:41 AM</span><span>5G 100%</span>
+            </div>
+            <div class="burnin-icons">
+              <div class="burnin-icon" style="background:${blueBoxBg};color:${state.greyTest ? '#ddd' : '#fff'}">${state.greyTest ? 'GHOST' : 'BLUE UI'}</div>
+              <div class="burnin-icon" style="background:${redBoxBg};color:${state.greyTest ? '#ddd' : '#fff'}">${state.greyTest ? 'GHOST' : 'RED UI'}</div>
+              <div class="burnin-icon" style="background:${greenBoxBg};color:${state.greyTest ? '#ddd' : '#000'}">${state.greyTest ? 'GHOST' : 'GREEN UI'}</div>
+            </div>
+            <div style="text-align:center;font-size:11px;font-weight:bold;color:#e5e7eb">
+              ${state.greyTest ? '50% GREY TEST SCREEN' : 'Static UI held at max brightness'}
+            </div>
+            <div class="burnin-nav" style="background:${navBg}"></div>
+          </div>
+          <div>
+            <div style="font-family:'Comic Sans MS',cursive;font-size:14px;color:#ffff00;margin-bottom:10px">Emitter Health Left</div>
+            <div class="power-bar-group">
+              <div class="power-bar-label"><span>Green</span><span>${Math.round(greenHealth * 100)}%</span></div>
+              <div class="power-bar-track"><div class="power-bar-fill" style="width:${Math.round(greenHealth * 100)}%;background:#22c55e"></div></div>
+            </div>
+            <div class="power-bar-group">
+              <div class="power-bar-label"><span>Red</span><span>${Math.round(redHealth * 100)}%</span></div>
+              <div class="power-bar-track"><div class="power-bar-fill" style="width:${Math.round(redHealth * 100)}%;background:#ef4444"></div></div>
+            </div>
+            <div class="power-bar-group">
+              <div class="power-bar-label"><span>Blue (Ages Fastest)</span><span>${Math.round(blueHealth * 100)}%</span></div>
+              <div class="power-bar-track"><div class="power-bar-fill" style="width:${Math.round(blueHealth * 100)}%;background:#3b82f6"></div></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      t1Label.textContent = 'Blue Lifespan Left';
+      t1Val.textContent = `${Math.round(blueHealth * 100)}%`;
+      t2Label.textContent = 'Burn-In Severity';
+      t2Val.textContent =
+        state.years < 0.8 ? 'None' : state.years < 2.2 ? 'Mild Shift' : state.years < 3.8 ? 'Visible Ghost' : 'Severe Imprint';
+      t3Label.textContent = 'Test Mode';
+      t3Val.textContent = state.greyTest ? '50% Grey Field' : 'Static UI';
+    }
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.tab = btn.dataset.tab;
+      tabBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      panels.forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== state.tab));
+      render();
+    });
+  });
+
+  currentInput.addEventListener('input', () => {
+    state.current = parseInt(currentInput.value, 10);
+    currentVal.textContent = `${state.current}%`;
+    render();
+  });
+
+  emitterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.emitter = btn.dataset.emitter;
+      emitterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  themeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.theme = btn.dataset.theme;
+      themeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  brightInput.addEventListener('input', () => {
+    state.brightness = parseInt(brightInput.value, 10);
+    brightVal.textContent = `${state.brightness}%`;
+    render();
+  });
+
+  yearsInput.addEventListener('input', () => {
+    state.years = parseFloat(yearsInput.value);
+    yearsVal.textContent = `${state.years.toFixed(1)} yrs`;
+    render();
+  });
+
+  greyTestBtn.addEventListener('click', () => {
+    state.greyTest = !state.greyTest;
+    greyTestBtn.setAttribute('aria-pressed', String(state.greyTest));
+    greyTestBtn.classList.toggle('active', state.greyTest);
+    greyTestBtn.textContent = state.greyTest ? 'Return to Static UI' : 'Switch to 50% Grey Test Screen';
+    render();
+  });
+
+  render();
+}
+
+return { initOledLab };
+})();
+
+const { initEinkLab } = (() => {
+// Lab 5: E-Ink Electrophoretic Microcapsules (100% Basic HTML <table> & <div>)
+
+function initEinkLab() {
+  const stage = document.getElementById('lab-eink-stage');
+  if (!stage) return;
+
+  const ghostBtn = document.getElementById('eink-ghost');
+  const refreshBtn = document.getElementById('eink-refresh');
+  const frontlightBtn = document.getElementById('eink-frontlight');
+  const luxInput = document.getElementById('eink-lux');
+  const luxVal = document.getElementById('eink-lux-val');
+  const patternBtns = Array.from(document.querySelectorAll('#eink-pattern-group .seg-btn'));
+
+  const powerOut = document.getElementById('eink-power-val');
+  const ghostOut = document.getElementById('eink-ghost-val');
+  const sunOut = document.getElementById('eink-sun-val');
+
+  const NUM_CAPS = 8;
+  const targets = [0, 1, 0, 0, 1, 1, 0, 1]; // 0 = white on top, 1 = black on top
+  const stuckFlags = Array.from({ length: NUM_CAPS }, () => false);
+
+  const state = {
+    luxSlider: 35,
+    frontlight: false,
+    moving: false,
+    moveTimer: null,
+  };
+
+  function getLuxDetails() {
+    const s = state.luxSlider;
+    if (s === 0) return { lux: 0, label: '0 lux · Pitch Dark', env: 0.08, sunGlare: 0 };
+    if (s <= 35) {
+      const lux = Math.round((s / 35) * 300);
+      return { lux, label: `${lux} lux · Indoor`, env: 0.34 + (s / 35) * 0.4, sunGlare: 0 };
+    }
+    if (s <= 70) {
+      const lux = Math.round(300 + ((s - 35) / 35) * 9700);
+      return { lux, label: `${lux.toLocaleString()} lux · Cloudy Out`, env: 0.74 + ((s - 35) / 35) * 0.18, sunGlare: ((s - 35) / 35) * 0.35 };
+    }
+    const lux = Math.round(10000 + ((s - 70) / 30) * 40000);
+    return { lux, label: `${lux.toLocaleString()} lux · Direct Sun`, env: 0.92 + ((s - 70) / 30) * 0.08, sunGlare: 0.35 + ((s - 70) / 30) * 0.58 };
+  }
+
+  function pulseMove() {
+    state.moving = true;
+    clearTimeout(state.moveTimer);
+    updateTelemetry();
+    state.moveTimer = setTimeout(() => {
+      state.moving = false;
+      updateTelemetry();
+    }, 340);
+  }
+
+  function updateTelemetry() {
+    const luxInfo = getLuxDetails();
+    const einkLight = Math.min(1, Math.max(luxInfo.env, state.frontlight ? 0.74 : 0));
+    const stuckCount = stuckFlags.filter(Boolean).length;
+    const ghostPct = Math.round((stuckCount / NUM_CAPS) * 30);
+    const drawMw = state.moving ? 18.4 : state.frontlight ? 12.0 : 0.0;
+
+    powerOut.textContent = `${drawMw.toFixed(1)} mW${drawMw === 0 ? ' (Bistable!)' : ''}`;
+    ghostOut.textContent = `${ghostPct}%`;
+    sunOut.textContent = einkLight < 0.2 ? 'Too Dark' : luxInfo.lux > 5000 ? 'Best in Class' : 'Paper Crisp';
+  }
+
+  function buildCapsuleDots(capIdx) {
+    const t = targets[capIdx];
+    const hasGhost = stuckFlags[capIdx];
+    let html = '';
+    for (let p = 0; p < 12; p++) {
+      const isBlack = p < 6;
+      const onTop = isBlack ? t === 1 : t === 0;
+      const leftPct = 14 + (p % 3) * 26;
+      const isStuckDot = hasGhost && (p === 1 || p === 7);
+      let topPct;
+      if (isStuckDot) {
+        topPct = onTop ? 62 : 24;
+      } else {
+        const lane = Math.floor((p % 6) / 3);
+        topPct = onTop ? 10 + lane * 14 : 66 + lane * 14;
+      }
+      html += `<span class="eink-dot ${isBlack ? 'black' : 'white'}" style="left:${leftPct}%;top:${topPct}%"></span>`;
+    }
+    return html;
+  }
+
+  function render() {
+    const luxInfo = getLuxDetails();
+    const einkLight = Math.min(1, Math.max(luxInfo.env, state.frontlight ? 0.74 : 0));
+    luxVal.textContent = luxInfo.label;
+
+    let pixelRow = '';
+    let topPoleRow = '';
+    let capRow = '';
+    let botPoleRow = '';
+
+    for (let i = 0; i < NUM_CAPS; i++) {
+      const isBlack = targets[i] === 1;
+      const base = isBlack ? 30 : 235;
+      const tone = Math.round(base * einkLight);
+      const txt = isBlack || einkLight < 0.35 ? '#ffffff' : '#000000';
+      pixelRow += `<td class="eink-pixel-tile" data-idx="${i}" style="background:rgb(${tone},${tone},${Math.round(tone * 0.95)});color:${txt}">${isBlack ? 'B' : 'W'}</td>`;
+      topPoleRow += `<td class="eink-pole" style="background:${isBlack ? '#b91c1c' : '#1d4ed8'};color:#fff">${isBlack ? '+' : '−'}</td>`;
+      capRow += `<td class="eink-capsule" data-idx="${i}">${buildCapsuleDots(i)}</td>`;
+      botPoleRow += `<td class="eink-pole" style="background:${isBlack ? '#1d4ed8' : '#b91c1c'};color:#fff">${isBlack ? '−' : '+'}</td>`;
+    }
+
+    const einkCardTone = Math.round(238 * einkLight);
+    const einkCardTxt = einkLight < 0.25 ? '#475569' : '#000000';
+
+    stage.innerHTML = `
+      <div style="font-size:11px;font-weight:bold;color:#ffff00;margin-bottom:6px">
+        CLICK ANY PIXEL OR CAPSULE TO FLIP ITS ELECTRODE POLARITY (− / +)
+      </div>
+      <div class="eink-layout">
+        <table class="eink-table">
+          <tr>${pixelRow}</tr>
+          <tr>${topPoleRow}</tr>
+          <tr>${capRow}</tr>
+          <tr>${botPoleRow}</tr>
+        </table>
+        <div class="eink-sun-box">
+          <div style="font-size:11px;font-weight:bold;color:#cbd5e1">SUNLIGHT CHECK</div>
+          <div class="sun-mini-card" style="background:rgb(${einkCardTone},${einkCardTone},${Math.round(einkCardTone * 0.94)});color:${einkCardTxt}">
+            <span style="font-family:'Comic Sans MS',cursive">E-Ink Paper</span>
+            <small>${einkLight < 0.2 ? 'Needs frontlight' : 'Zero glare!'}</small>
+          </div>
+          <div class="sun-mini-card" style="background:#1e293b;color:#ffffff">
+            <span>Glossy LCD</span>
+            <small style="color:#93c5fd">Backlit</small>
+            <div class="sun-glare-overlay" style="background:rgba(255,252,235,${(luxInfo.sunGlare * 0.85).toFixed(2)})"></div>
+          </div>
+          <div style="font-size:10px;color:#94a3b8">${state.frontlight ? 'FRONTLIGHT ON' : 'AMBIENT ONLY'}</div>
+        </div>
+      </div>
+    `;
+
+    stage.querySelectorAll('[data-idx]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const idx = parseInt(el.dataset.idx, 10);
+        targets[idx] = targets[idx] === 0 ? 1 : 0;
+        stuckFlags[idx] = false;
+        pulseMove();
+        render();
+      });
+    });
+
+    updateTelemetry();
+  }
+
+  ghostBtn.addEventListener('click', () => {
+    for (let i = 0; i < NUM_CAPS; i++) {
+      targets[i] = targets[i] === 0 ? 1 : 0;
+      stuckFlags[i] = i % 2 === 0;
+    }
+    pulseMove();
+    render();
+  });
+
+  refreshBtn.addEventListener('click', () => {
+    const saved = targets.slice();
+    // Black flash -> White flash -> Target clean sweep
+    targets.fill(1);
+    stuckFlags.fill(false);
+    pulseMove();
+    render();
+    setTimeout(() => {
+      targets.fill(0);
+      render();
+      setTimeout(() => {
+        for (let i = 0; i < NUM_CAPS; i++) targets[i] = saved[i];
+        render();
+      }, 240);
+    }, 240);
+  });
+
+  frontlightBtn.addEventListener('click', () => {
+    state.frontlight = !state.frontlight;
+    frontlightBtn.setAttribute('aria-pressed', String(state.frontlight));
+    frontlightBtn.classList.toggle('active', state.frontlight);
+    frontlightBtn.textContent = `Frontlight: ${state.frontlight ? 'On' : 'Off'}`;
+    render();
+  });
+
+  luxInput.addEventListener('input', () => {
+    state.luxSlider = parseInt(luxInput.value, 10);
+    render();
+  });
+
+  patternBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const maps = {
+        alt: [0, 1, 0, 1, 0, 1, 0, 1],
+        white: [0, 0, 0, 0, 0, 0, 0, 0],
+        black: [1, 1, 1, 1, 1, 1, 1, 1],
+        word: [0, 1, 0, 0, 1, 1, 0, 1],
+      };
+      const arr = maps[btn.dataset.pat];
+      if (!arr) return;
+      for (let i = 0; i < NUM_CAPS; i++) {
+        targets[i] = arr[i];
+        stuckFlags[i] = false;
+      }
+      patternBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      pulseMove();
+      render();
+    });
+  });
+
+  render();
+}
+
+return { initEinkLab };
+})();
+
+const { initCrtMotionLab } = (() => {
+// Lab 6: CRT Electron Gun Raster Table (Part A) & Motion Clarity Tracks (Part B)
+// 100% Basic HTML <table> and <div> elements (zero <canvas>, zero <svg>).
+
+function initCrtMotionLab() {
+  initCrtPart();
+  initMotionPart();
+}
+
+function initCrtPart() {
+  const stage = document.getElementById('lab-crt-stage');
+  if (!stage) return;
+
+  const timeInput = document.getElementById('crt-timescale');
+  const timeVal = document.getElementById('crt-timescale-val');
+  const decayInput = document.getElementById('crt-decay');
+  const decayVal = document.getElementById('crt-decay-val');
+  const beamPosOut = document.getElementById('crt-beam-pos');
+
+  const sprite = [
+    '00001111110000',
+    '00111111111100',
+    '01111111111110',
+    '11100111100111',
+    '11111111111111',
+    '11110000001111',
+    '01111000011110',
+    '00111111111100',
+    '00011000011000',
+    '00110000001100',
+    '01100000000110',
+    '00000000000000',
+  ];
+
+  const rows = 12;
+  const cols = 24;
+  const cells = [];
+  const isSprite = [];
+  const energy = new Float32Array(rows * cols);
+
+  const table = document.createElement('table');
+  table.className = 'crt-table';
+  for (let r = 0; r < rows; r++) {
+    const tr = document.createElement('tr');
+    for (let c = 0; c < cols; c++) {
+      const td = document.createElement('td');
+      tr.appendChild(td);
+      cells.push(td);
+      const sc = c - 5;
+      isSprite.push(sc >= 0 && sc < 14 && sprite[r][sc] === '1');
+    }
+    table.appendChild(tr);
+  }
+  stage.innerHTML = '';
+  stage.appendChild(table);
+
+  const scaleLabels = ['1/500× Ultra Slow', '1/50× Slow-Mo', '1× (60Hz Real-Time)'];
+  const scaleSpeeds = [14, 72, 1200];
+
+  const state = {
+    timeIdx: 1,
+    decay: 55,
+    visible: false,
+  };
+  let beamIdx = 0;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      state.visible = entries[0].isIntersecting;
+    },
+    { threshold: 0.05 }
+  );
+  observer.observe(stage);
+
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.06, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    const fadeRate = 0.4 + ((100 - state.decay) / 85) * 4.0;
+    const mult = Math.exp(-fadeRate * dt);
+    for (let i = 0; i < energy.length; i++) energy[i] *= mult;
+
+    const steps = Math.max(1, Math.round(scaleSpeeds[state.timeIdx] * dt));
+    for (let s = 0; s < steps; s++) {
+      energy[beamIdx] = 1.0;
+      beamIdx = (beamIdx + 1) % (rows * cols);
+    }
+
+    const activeRow = Math.floor(beamIdx / cols);
+    beamPosOut.textContent = `Scanline ${activeRow + 1} / ${rows}`;
+
+    for (let i = 0; i < cells.length; i++) {
+      const isBeam = state.timeIdx < 2 && i === beamIdx;
+      const e = state.timeIdx === 2 ? 1 : energy[i];
+      if (isBeam) {
+        cells[i].style.backgroundColor = '#ffffff';
+      } else if (e > 0.04) {
+        if (isSprite[i]) {
+          cells[i].style.backgroundColor = `rgba(56, 235, 190, ${Math.min(1, e).toFixed(2)})`;
+        } else {
+          cells[i].style.backgroundColor = `rgba(70, 130, 230, ${(e * 0.24).toFixed(2)})`;
+        }
+      } else {
+        cells[i].style.backgroundColor = '#05070c';
+      }
+    }
+
+    requestAnimationFrame((next) => {
+      if (state.visible) loop(next);
+      else setTimeout(() => requestAnimationFrame(loop), 200);
+    });
+  }
+
+  timeInput.addEventListener('input', () => {
+    state.timeIdx = parseInt(timeInput.value, 10);
+    timeVal.textContent = scaleLabels[state.timeIdx];
+  });
+
+  decayInput.addEventListener('input', () => {
+    state.decay = parseInt(decayInput.value, 10);
+    decayVal.textContent = state.decay < 40 ? 'Short (Crisp)' : state.decay < 75 ? 'Medium' : 'Long (Trails)';
+  });
+
+  requestAnimationFrame(loop);
+}
+
+function initMotionPart() {
+  const stage = document.getElementById('lab-motion-stage');
+  if (!stage) return;
+
+  const speedInput = document.getElementById('motion-speed');
+  const speedVal = document.getElementById('motion-speed-val');
+  const speedReadout = document.getElementById('motion-speed-readout');
+  const blurBtn = document.getElementById('motion-blur-sim');
+  const pauseBtn = document.getElementById('motion-pause');
+
+  const tracks = [
+    { label: '30 Hz LCD', hz: 30, bfi: false, color: '#f87171', note: '33.3 ms hold' },
+    { label: '60 Hz LCD', hz: 60, bfi: false, color: '#fbbf24', note: '16.7 ms hold' },
+    { label: '120 Hz OLED', hz: 120, bfi: false, color: '#60a5fa', note: '8.3 ms hold' },
+    { label: 'CRT / BFI', hz: 60, bfi: true, color: '#34d399', note: '~1.5 ms pulse' },
+  ];
+
+  stage.innerHTML = '';
+  const domTracks = tracks.map((tr) => {
+    const row = document.createElement('div');
+    row.className = 'motion-track';
+    row.innerHTML = `
+      <div class="motion-label" style="color:${tr.color}">
+        ${tr.label}<small>${tr.note}</small>
+      </div>
+      <div class="motion-lane"></div>
+    `;
+    const lane = row.querySelector('.motion-lane');
+    const ghosts = [];
+    for (let g = 0; g < 6; g++) {
+      const gd = document.createElement('div');
+      gd.className = 'motion-ghost';
+      gd.style.borderBottomColor = tr.color;
+      lane.appendChild(gd);
+      ghosts.push(gd);
+    }
+    const target = document.createElement('div');
+    target.className = 'motion-target';
+    target.style.borderBottomColor = tr.color;
+    lane.appendChild(target);
+    stage.appendChild(row);
+    return { tr, lane, target, ghosts };
+  });
+
+  const state = {
+    speed: 360,
+    blurSim: true,
+    paused: false,
+    simTime: 0,
+    visible: false,
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      state.visible = entries[0].isIntersecting;
+    },
+    { threshold: 0.05 }
+  );
+  observer.observe(stage);
+
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (!state.paused) state.simTime += dt;
+
+    domTracks.forEach(({ tr, lane, target, ghosts }) => {
+      const span = Math.max(200, lane.clientWidth - 42);
+      const qTime = Math.floor(state.simTime * tr.hz) / tr.hz;
+      const x = (qTime * state.speed) % span;
+      target.style.left = `${x.toFixed(1)}px`;
+
+      const holdSec = tr.bfi ? 0.0022 : 1 / tr.hz;
+      const blurWidth = state.speed * holdSec;
+      ghosts.forEach((gd, i) => {
+        if (!state.blurSim || blurWidth < 2) {
+          gd.style.display = 'none';
+          return;
+        }
+        const frac = (i + 1) / ghosts.length;
+        gd.style.display = 'block';
+        gd.style.left = `${Math.max(0, x - frac * blurWidth).toFixed(1)}px`;
+        gd.style.opacity = (0.34 * (1 - frac * 0.72)).toFixed(2);
+      });
+    });
+
+    requestAnimationFrame((next) => {
+      if (state.visible) loop(next);
+      else setTimeout(() => requestAnimationFrame(loop), 200);
+    });
+  }
+
+  speedInput.addEventListener('input', () => {
+    state.speed = parseInt(speedInput.value, 10);
+    speedVal.textContent = `${state.speed} px/s`;
+    speedReadout.textContent = `${state.speed} px/s`;
+  });
+
+  blurBtn.addEventListener('click', () => {
+    state.blurSim = !state.blurSim;
+    blurBtn.setAttribute('aria-pressed', String(state.blurSim));
+    blurBtn.classList.toggle('active', state.blurSim);
+    blurBtn.textContent = `Eye-Tracking Blur Sim: ${state.blurSim ? 'On' : 'Off'}`;
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    state.paused = !state.paused;
+    pauseBtn.textContent = state.paused ? 'Resume' : 'Pause';
+  });
+
+  requestAnimationFrame(loop);
+}
+
+return { initCrtMotionLab };
+})();
+
+const { initShowdownLab, initChallengeLab } = (() => {
+// Lab 7: Split-Screen Display Showdown & 6-Axis Bar Chart (100% Basic HTML)
+// Lab 8: 5-Scenario Display Engineer Challenge (100% Basic HTML)
+
+const DISPLAY_PROFILES = {
+  ips: {
+    name: 'IPS LCD',
+    tagline: 'Balanced workhorse with great colors & wide viewing angles.',
+    axes: [52, 68, 52, 62, 98, 60],
+  },
+  miniled: {
+    name: 'Mini-LED LCD',
+    tagline: 'Blazing HDR peak brightness with zoned dimming (mild haloing).',
+    axes: [82, 96, 78, 70, 96, 66],
+  },
+  amoled: {
+    name: 'AMOLED',
+    tagline: 'Infinite contrast, true blacks, super thin, organic aging risk.',
+    axes: [100, 82, 74, 92, 58, 86],
+  },
+  eink: {
+    name: 'E-Ink',
+    tagline: 'Zero-power static paper; unmatched in direct sunlight, slow refresh.',
+    axes: [48, 25, 100, 12, 99, 100],
+  },
+  crt: {
+    name: 'CRT',
+    tagline: 'Legendary zero-blur impulse motion; bulky, dim, power-hungry.',
+    axes: [84, 38, 30, 100, 50, 22],
+  },
+  microled: {
+    name: 'MicroLED',
+    tagline: 'Endgame inorganic per-pixel display: no burn-in, extreme cost.',
+    axes: [100, 100, 94, 96, 100, 88],
+  },
+};
+
+const AXIS_LABELS = [
+  'Contrast',
+  'Peak HDR',
+  'Sunlight',
+  'Motion',
+  'Burn-In Safe',
+  'Efficiency',
+];
+
+function initShowdownLab() {
+  const stage = document.getElementById('lab-showdown-stage');
+  const leftSel = document.getElementById('showdown-left');
+  const rightSel = document.getElementById('showdown-right');
+  const sunInput = document.getElementById('showdown-sun');
+  const sunVal = document.getElementById('showdown-sun-val');
+  const angleInput = document.getElementById('showdown-angle');
+  const angleVal = document.getElementById('showdown-angle-val');
+  const notesBox = document.getElementById('showdown-notes');
+  const chartBox = document.getElementById('showdown-chart');
+  const legendBox = document.getElementById('showdown-legend');
+  if (!stage || !leftSel || !rightSel) return;
+
+  const state = {
+    left: leftSel.value,
+    right: rightSel.value,
+    split: 50,
+    sun: 15,
+    angle: 0,
+    dragging: false,
+  };
+
+  function buildPaneHtml(tech, isRight) {
+    const sunFrac = state.sun / 100;
+    const angFrac = state.angle / 70;
+    const isEink = tech === 'eink';
+
+    let bg = '#000000';
+    let fg = '#ffffff';
+    let subFg = '#cbd5e1';
+    let barBg = 'linear-gradient(90deg, #ff3366, #ffbe0b, #00f5d4, #3b82f6)';
+    let extra = '';
+
+    if (isEink) {
+      const p = Math.round(135 + sunFrac * 108);
+      bg = `rgb(${p},${Math.round(p * 0.98)},${Math.round(p * 0.92)})`;
+      fg = '#000000';
+      subFg = '#333333';
+      barBg = 'linear-gradient(90deg, #111111, #777777, #dddddd)';
+    } else {
+      const blackBase =
+        tech === 'ips' ? Math.round(26 + angFrac * 42) :
+        tech === 'miniled' ? Math.round(10 + angFrac * 24) :
+        tech === 'crt' ? 12 : 0;
+      bg = `rgb(${blackBase},${Math.round(blackBase * 1.03)},${Math.round(blackBase * 1.12)})`;
+
+      if (tech === 'miniled') {
+        extra += `<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 42%, rgba(170,200,255,0.28), transparent 52%)"></div>`;
+      }
+      if (tech === 'crt') {
+        extra += `<div class="showdown-scanlines"></div>`;
+      }
+
+      const glareResist =
+        tech === 'microled' ? 0.42 :
+        tech === 'miniled' ? 0.52 :
+        tech === 'amoled' ? 0.65 :
+        tech === 'ips' ? 0.78 : 0.92;
+      const glareAlpha = sunFrac * glareResist * 0.76;
+      const wash =
+        tech === 'ips' ? angFrac * 0.2 :
+        tech === 'miniled' ? angFrac * 0.28 :
+        tech === 'crt' ? angFrac * 0.08 : angFrac * 0.04;
+      const totalOverlay = Math.min(0.88, glareAlpha + wash);
+      if (totalOverlay > 0.03) {
+        extra += `<div class="showdown-glare" style="background:rgba(255,252,235,${totalOverlay.toFixed(2)})"></div>`;
+      }
+    }
+
+    const clipStyle = isRight ? `clip-path:inset(0 0 0 ${state.split}%);` : '';
+    return `
+      <div class="showdown-pane ${isRight ? 'showdown-right-pane' : ''}" style="background:${bg};color:${fg};${clipStyle}">
+        <div style="font-family:'Comic Sans MS',cursive;font-size:32px;font-weight:bold;line-height:1.15;color:${fg};position:relative;z-index:2">
+          Pure Contrast &amp; Light
+        </div>
+        <div style="font-family:Arial,sans-serif;font-size:13px;font-weight:bold;color:${subFg};margin-top:8px;position:relative;z-index:2">
+          0.000 NIT BLACK · HDR 1000 · 120HZ
+        </div>
+        <div class="showdown-bar-grad" style="background:${barBg};position:relative;z-index:2"></div>
+        ${extra}
+      </div>
+    `;
+  }
+
+  function renderStage() {
+    stage.innerHTML = `
+      <div class="showdown-wrap" id="sd-drag-area">
+        ${buildPaneHtml(state.left, false)}
+        ${buildPaneHtml(state.right, true)}
+        <div class="showdown-badge left">${DISPLAY_PROFILES[state.left].name}</div>
+        <div class="showdown-badge right">${DISPLAY_PROFILES[state.right].name}</div>
+        <div class="showdown-divider" style="left:${state.split}%">
+          <div class="showdown-handle">⇆</div>
+        </div>
+      </div>
+    `;
+
+    const area = stage.querySelector('#sd-drag-area');
+    function updateSplit(e) {
+      const rect = area.getBoundingClientRect();
+      state.split = Math.round(Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100)));
+      const rightPane = area.querySelector('.showdown-right-pane');
+      const div = area.querySelector('.showdown-divider');
+      if (rightPane) rightPane.style.clipPath = `inset(0 0 0 ${state.split}%)`;
+      if (div) div.style.left = `${state.split}%`;
+    }
+
+    area.addEventListener('pointerdown', (e) => {
+      state.dragging = true;
+      updateSplit(e);
+    });
+    area.addEventListener('pointermove', (e) => {
+      if (!state.dragging) return;
+      updateSplit(e);
+    });
+    window.addEventListener('pointerup', () => {
+      state.dragging = false;
+    });
+  }
+
+  function renderChart() {
+    const lp = DISPLAY_PROFILES[state.left];
+    const rp = DISPLAY_PROFILES[state.right];
+
+    chartBox.innerHTML = AXIS_LABELS.map((label, i) => `
+      <div class="chart-row">
+        <div class="chart-label">
+          <span>${label}</span>
+          <span><span style="color:#60a5fa">${lp.axes[i]}</span> vs <span style="color:#fbbf24">${rp.axes[i]}</span></span>
+        </div>
+        <div class="chart-track"><div class="chart-fill-left" style="width:${lp.axes[i]}%"></div></div>
+        <div class="chart-track"><div class="chart-fill-right" style="width:${rp.axes[i]}%"></div></div>
+      </div>
+    `).join('');
+
+    legendBox.innerHTML = `
+      <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6"></span>${lp.name}</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>${rp.name}</span>
+    `;
+
+    notesBox.innerHTML = `
+      <div class="note-box">
+        <strong style="color:#60a5fa">${lp.name}</strong>
+        ${lp.tagline}
+      </div>
+      <div class="note-box">
+        <strong style="color:#fbbf24">${rp.name}</strong>
+        ${rp.tagline}
+      </div>
+    `;
+  }
+
+  function updateAll() {
+    renderStage();
+    renderChart();
+  }
+
+  leftSel.addEventListener('change', () => {
+    state.left = leftSel.value;
+    updateAll();
+  });
+
+  rightSel.addEventListener('change', () => {
+    state.right = rightSel.value;
+    updateAll();
+  });
+
+  sunInput.addEventListener('input', () => {
+    state.sun = parseInt(sunInput.value, 10);
+    const label = state.sun < 20 ? 'Room' : state.sun < 60 ? 'Window' : 'Direct Sun';
+    sunVal.textContent = `${state.sun}% · ${label}`;
+    renderStage();
+  });
+
+  angleInput.addEventListener('input', () => {
+    state.angle = parseInt(angleInput.value, 10);
+    angleVal.textContent = `${state.angle}°`;
+    renderStage();
+  });
+
+  updateAll();
+}
+
+function initChallengeLab() {
+  const container = document.getElementById('challenge-container');
+  const progressOut = document.getElementById('challenge-progress');
+  const scoreOut = document.getElementById('challenge-score');
+  const resetBtn = document.getElementById('challenge-reset');
+  const summaryBox = document.getElementById('challenge-summary');
+  if (!container) return;
+
+  const scenarios = [
+    {
+      title: '1. Solar-Powered Bus Stop Timetable',
+      desc: 'Updates once per minute, sits in blazing midday sunlight all day, and runs off a tiny solar panel + battery.',
+      options: ['E-Ink', 'AMOLED', 'IPS LCD', 'Mini-LED LCD'],
+      answer: 'E-Ink',
+      explain: 'E-Ink is bistable (0 mW while holding the timetable), has zero organic burn-in on static text, and looks even crisper in direct sunlight.',
+    },
+    {
+      title: '2. Ultra-Thin Foldable Smartphone',
+      desc: 'Needs to bend 200,000 times inside a pocket, stay razor-thin, hit infinite contrast, and conserve battery in Dark Mode.',
+      options: ['IPS LCD', 'Flexible AMOLED', 'CRT', 'Mini-LED LCD'],
+      answer: 'Flexible AMOLED',
+      explain: 'Without a rigid backlight or glass liquid-crystal stack, flexible plastic-substrate AMOLED bends cleanly while delivering true black power savings.',
+    },
+    {
+      title: '3. Bright Living-Room HDR Sports TV',
+      desc: 'Sits next to huge sunny windows, displays bright static scoreboards for 6 hours daily, and needs massive 2,000-nit HDR punch at reasonable cost.',
+      options: ['E-Ink', 'Mini-LED LCD', 'CRT', 'AMOLED'],
+      answer: 'Mini-LED LCD',
+      explain: 'Mini-LED delivers ultra-high sustained brightness for sunny rooms with zero risk of static scoreboard burn-in, at a fraction of MicroLED cost.',
+    },
+    {
+      title: '4. Competitive Zero-Blur Retro/Esports Motion',
+      desc: 'You want razor-sharp eye-tracking clarity with zero sample-and-hold persistence smear during fast horizontal camera pans.',
+      options: ['60Hz IPS LCD', 'E-Ink', 'OLED w/ BFI or CRT', 'Edge-Lit LCD'],
+      answer: 'OLED w/ BFI or CRT',
+      explain: 'Motion blur comes from holding frames lit continuously. Impulse-driven CRTs or high-refresh OLEDs with Black Frame Insertion (BFI) slash persistence time.',
+    },
+    {
+      title: '5. Dream Reference Cinema Monitor (Budget Unlimited)',
+      desc: 'Requires true 0.000-nit blacks, zero blooming, extreme HDR brightness, perfect viewing angles, and zero organic burn-in after 10 years.',
+      options: ['MicroLED', 'IPS LCD', 'TN LCD', 'E-Ink'],
+      answer: 'MicroLED',
+      explain: 'MicroLED swaps organic OLED diodes for inorganic microscopic LEDs—combining infinite per-pixel contrast with insane peak brightness and total burn-in immunity.',
+    },
+  ];
+
+  let answers = {};
+
+  function updateHeader() {
+    const count = Object.keys(answers).length;
+    const score = scenarios.reduce((acc, s, i) => acc + (answers[i] === s.answer ? 1 : 0), 0);
+    progressOut.textContent = `Answered: ${count} / ${scenarios.length}`;
+    scoreOut.textContent = `Score: ${score} / ${scenarios.length}`;
+
+    if (count === scenarios.length) {
+      summaryBox.classList.remove('hidden');
+      const msg =
+        score === 5
+          ? 'Perfect score! You nailed every optical, power, and durability tradeoff.'
+          : score >= 3
+          ? 'Solid engineering instincts! Review any missed tradeoffs above.'
+          : 'Display physics has tricky tradeoffs—give the labs a quick spin and try again!';
+      summaryBox.innerHTML = `<h4>Final Score: ${score} / ${scenarios.length}</h4><p>${msg}</p>`;
+    } else {
+      summaryBox.classList.add('hidden');
+    }
+  }
+
+  function render() {
+    container.innerHTML = '';
+    scenarios.forEach((sc, idx) => {
+      const card = document.createElement('div');
+      card.className = 'scenario-card';
+      const chosen = answers[idx];
+      const isCorrect = chosen === sc.answer;
+
+      card.innerHTML = `
+        <div class="scenario-meta">Scenario 0${idx + 1}</div>
+        <h4>${sc.title}</h4>
+        <p class="scenario-desc">${sc.desc}</p>
+        <div class="scenario-options"></div>
+        ${
+          chosen
+            ? `<div class="scenario-feedback ${isCorrect ? 'is-correct' : 'is-wrong'}">
+                <strong>${isCorrect ? '✓ Optimal Pick:' : `✕ Better Choice: ${sc.answer} —`}</strong>
+                ${sc.explain}
+               </div>`
+            : ''
+        }
+      `;
+
+      const optWrap = card.querySelector('.scenario-options');
+      sc.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        if (chosen) {
+          btn.disabled = true;
+          if (opt === sc.answer) btn.classList.add('correct');
+          else if (opt === chosen && chosen !== sc.answer) btn.classList.add('wrong');
+        }
+        btn.addEventListener('click', () => {
+          answers[idx] = opt;
+          render();
+          updateHeader();
+        });
+        optWrap.appendChild(btn);
+      });
+
+      container.appendChild(card);
+    });
+    updateHeader();
+  }
+
+  resetBtn.addEventListener('click', () => {
+    answers = {};
+    render();
+  });
+
+  render();
+}
+
+return { initShowdownLab, initChallengeLab };
+})();
+
+// Main entry point: initializes scroll progress, chapter scroll-spy,
+// explored-lab counter, 90s retro extras, and all 8 pure-HTML labs.
+
+
+
+
+
+
+
+
+
+function initScrollUI() {
+  const progressFill = document.getElementById('progress-fill');
+  const railLinks = Array.from(document.querySelectorAll('.rail-link'));
+  const chapters = Array.from(document.querySelectorAll('.chapter'));
+
+  let ticking = false;
+  function updateProgress() {
+    ticking = false;
+    const doc = document.documentElement;
+    const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100));
+    if (progressFill) {
+      progressFill.style.width = `${pct.toFixed(2)}%`;
+    }
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateProgress);
+      }
+    },
+    { passive: true }
+  );
+  updateProgress();
+
+  if (chapters.length && railLinks.length) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            railLinks.forEach((link) => {
+              link.classList.toggle('active', link.dataset.section === id);
+            });
+          }
+        });
+      },
+      { rootMargin: '-32% 0px -55% 0px', threshold: 0.01 }
+    );
+    chapters.forEach((ch) => spy.observe(ch));
+  }
+}
+
+function initLabTracker() {
+  const cards = Array.from(document.querySelectorAll('.lab-card[data-lab]'));
+  const counterText = document.getElementById('lab-counter-text');
+  const total = cards.length;
+  const explored = new Set();
+
+  function updateCounter() {
+    if (counterText) {
+      counterText.textContent = `${explored.size} / ${total} Labs Explored`;
+    }
+  }
+
+  cards.forEach((card) => {
+    const labId = card.dataset.lab;
+    const markExplored = () => {
+      if (!explored.has(labId)) {
+        explored.add(labId);
+        card.classList.add('explored');
+        updateCounter();
+      }
+    };
+    card.addEventListener('pointerdown', markExplored, { passive: true });
+    card.addEventListener('input', markExplored, { passive: true });
+    card.addEventListener('change', markExplored, { passive: true });
+  });
+
+  updateCounter();
+}
+
+function initRetroExtras() {
+  // 1. Visitor Hit Counter (stored in localStorage, starts at 4829)
+  const counterEl = document.getElementById('hit-counter');
+  if (counterEl) {
+    let visits = 4829;
+    try {
+      const saved = parseInt(localStorage.getItem('inside_screen_hits_90s') || '4828', 10);
+      visits = Number.isFinite(saved) && saved >= 4828 ? saved + 1 : 4829;
+      localStorage.setItem('inside_screen_hits_90s', String(visits));
+    } catch {
+      visits = 4829;
+    }
+    counterEl.textContent = String(visits).padStart(6, '0');
+  }
+
+  // 2. Classic DHTML Sparkle Cursor Trail (throttled)
+  const glyphs = ['★', '✦', '+', '✧'];
+  const colors = ['#ffff00', '#00ffff', '#ff00ff', '#00ff00', '#ffffff'];
+  let lastSparkle = 0;
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      const now = performance.now();
+      if (now - lastSparkle < 55) return;
+      lastSparkle = now;
+
+      const sp = document.createElement('span');
+      sp.className = 'sparkle-90s';
+      sp.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      sp.style.left = `${e.clientX + 8}px`;
+      sp.style.top = `${e.clientY + 6}px`;
+      sp.style.color = colors[Math.floor(Math.random() * colors.length)];
+      document.body.appendChild(sp);
+      setTimeout(() => sp.remove(), 480);
+    },
+    { passive: true }
+  );
+
+  // 3. Interactive Mini Guestbook (XSS-safe textContent)
+  const form = document.getElementById('guestbook-form');
+  const tbody = document.querySelector('#guestbook-table tbody');
+  const nameInput = document.getElementById('gb-name');
+  const msgInput = document.getElementById('gb-msg');
+
+  if (form && tbody && nameInput && msgInput) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const msg = msgInput.value.trim();
+      if (!name || !msg) return;
+
+      const tr = document.createElement('tr');
+      tr.style.backgroundColor = tbody.children.length % 2 === 0 ? '#ffffe0' : '#ffffff';
+
+      const tdDate = document.createElement('td');
+      const now = new Date();
+      tdDate.textContent = `${now.getMonth() + 1}/${now.getDate()}/98`;
+
+      const tdName = document.createElement('td');
+      const bold = document.createElement('b');
+      bold.textContent = name;
+      tdName.appendChild(bold);
+
+      const tdMsg = document.createElement('td');
+      tdMsg.textContent = msg;
+
+      tr.appendChild(tdDate);
+      tr.appendChild(tdName);
+      tr.appendChild(tdMsg);
+      tbody.prepend(tr);
+
+      nameInput.value = '';
+      msgInput.value = '';
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initScrollUI();
+  initLabTracker();
+  initRetroExtras();
+
+  initSubpixelLab();
+  initLcdLab();
+  initMiniLedLab();
+  initOledLab();
+  initEinkLab();
+  initCrtMotionLab();
+  initShowdownLab();
+  initChallengeLab();
+});
+
+})();
+</script>
+</body>
+</html>
